@@ -1268,7 +1268,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
       </nav>
       <div class="work-side-foot">
         <img class="work-agency-logo" src="assets/agency_logo.png" alt="기후에너지환경부 수도권대기환경청">
-        <div class="work-version">v4.2.0</div>
+        <div class="work-version">v4.2.6</div>
       </div>
 </aside>
   </div>
@@ -1599,7 +1599,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
         <div class="settings-desc">백업 파일과 프로그램 정보를 관리합니다.</div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">ReagentInventory</div><div class="setting-sub">시약·표준물질 재고관리 · MSDS·GHS 관리</div></div>
-          <div class="setting-control settings-version">v4.2.0<span class="settings-version-author">제작 이상석</span></div>
+          <div class="setting-control settings-version">v4.2.6<span class="settings-version-author">제작 이상석</span></div>
         </div>
         <div class="settings-actions">
           <button class="ghost" id="settings-data-folder">데이터 폴더 열기</button>
@@ -1673,7 +1673,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   let scanning = false;
   let scanMode = 'in'; // 'in' | 'out'
   let scanTargetId = null;
-  const APP_VERSION = '4.2.0';
+  const APP_VERSION = '4.2.6';
 
   // ---------- storage (Electron 파일 저장소 + 자동 백업 / 기존 localStorage 자동 마이그레이션) ----------
   function defaultSettings(){
@@ -5022,7 +5022,7 @@ html[data-theme="dark"] #scan-modal-backdrop{background:rgba(0,0,0,.14)!importan
 
 <style id="v417-system">
 /* ==========================================================================
-   화면 규칙 한 벌 (v4.2.0)
+   화면 규칙 한 벌 (v4.2.6)
    바탕은 옅은 회색, 내용은 테두리 없는 흰 카드. 구분은 여백과 가는 선으로만 한다.
    글꼴  Pretendard 한 가지(앱에 포함). 고정폭 글꼴 없음. 12px 미만 없음.
    크기  12(보조) · 13(라벨) · 14(본문·표·버튼) · 18(카드 제목) · 22(창 제목) · 26(화면 제목).
@@ -5204,7 +5204,7 @@ nav.tabs button.active{box-shadow:none!important;background:var(--ui-card)!impor
 #toast{font-size:14px!important;border-radius:12px!important;box-shadow:none!important;background:#333D4B!important;color:#fff!important;}
 #toast.error{background:var(--t-bad)!important;}
 
-/* ---- 위계 보강 (v4.2.0): 숫자와 제목은 더 크고 굵게, 전체 수 칸은 파란 면, 남은 테두리 상자는 선·면으로 ---- */
+/* ---- 위계 보강 (v4.2.6): 숫자와 제목은 더 크고 굵게, 전체 수 칸은 파란 면, 남은 테두리 상자는 선·면으로 ---- */
 .work-head-title h1{font-size:28px!important;}
 .modal-box h3{font-family:"Pretendard Title",var(--sans)!important;font-size:24px!important;font-weight:800!important;letter-spacing:-.04em!important;}
 .settings-card h3,.msds-mgr-head h3,#bulk-panel-title,.form-editor-title,.form-preview-title,.home-camera-head h2{font-size:19px!important;}
@@ -5236,7 +5236,7 @@ button.primary:active:not(:disabled),button.ghost:active:not(:disabled),button.d
 html[data-theme="dark"] .home-module{background-color:#17212E!important;}
 html[data-theme="dark"] .home-module-shade{background:linear-gradient(90deg,#17212E 0%,#17212E 52%,rgba(23,33,46,.86) 62%,rgba(23,33,46,.22) 84%,rgba(23,33,46,0) 100%)!important;}
 
-/* ---- 보강 2 (v4.2.0): 큰 조작부, 검색 칸, 목록의 D-일 표시 ---- */
+/* ---- 보강 2 (v4.2.6): 큰 조작부, 검색 칸, 목록의 D-일 표시 ---- */
 /* 조작부는 44, 둥글기 12 */
 button.primary,button.ghost,button.danger,#home-scan-submit,#manual-code-submit,#home-scan-open,.form-add-template,.form-template-selector button{height:44px!important;padding:0 18px!important;font-size:15px!important;border-radius:12px!important;}
 input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],input:not([type]),select{height:44px!important;font-size:15px!important;border-radius:12px!important;}
@@ -5278,7 +5278,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--teal);}
 .work-brand .wm-ko,.home-brand .wm-ko{font-size:13px!important;margin-top:7px!important;}
 .settings-card h3,.msds-mgr-head h3,#bulk-panel-title,.form-editor-title,.form-preview-title,.home-camera-head h2{font-size:20px!important;letter-spacing:-.035em!important;}
 
-/* ---- 홈 스캔 칸 바로잡기 (v4.2.0) ---- */
+/* ---- 홈 스캔 칸 바로잡기 (v4.2.6) ---- */
 /* 시간·날짜 칸은 '25.09.15'까지 들어가는 너비로, 넘치면 자른다 */
 .home-scan-recent-row{grid-template-columns:62px minmax(0,1fr) auto auto!important;height:40px!important;min-height:40px!important;}
 .home-scan-recent-row .time,.scan-log-stamp{white-space:nowrap!important;overflow:hidden!important;}
