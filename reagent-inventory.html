@@ -1222,7 +1222,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   <div class="home-shell">
     <main class="home-main">
       <header class="home-header">
-        <div class="home-title"><div class="home-title-line"><h1><span class="wm">Reagent <i>Inventory</i></span><span class="wm-ko">시약 재고관리시스템</span></h1><div class="landing-clock" id="landing-clock"></div></div><p></p></div>
+        <div class="home-title"><div class="home-title-line"><h1><span class="wm">Reagent<svg class="wm-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="0" y="54" width="46" height="46" rx="9"/><rect x="54" y="54" width="46" height="46" rx="9"/><rect class="top" x="27" y="0" width="46" height="46" rx="9"/></svg></span><span class="wm-ko">시약 재고관리시스템</span></h1><div class="landing-clock" id="landing-clock"></div></div><p></p></div>
         <div class="home-head-actions"><button type="button" class="quick-search-trigger ghost" title="시약·표준물질 통합 검색 (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>통합 검색</span><kbd>Ctrl+K</kbd></button><div class="db-pill"><span class="db-dot"></span><span>데이터베이스 정상</span></div></div>
       </header>
       <section class="home-scan-panel home-scan-live" id="home-scan-panel">
@@ -1256,7 +1256,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   <div class="brand-inner">
     <div id="app-title-text" style="display:none;">시약 재고관리 시스템</div>
     <aside class="work-sidebar">
-      <div class="work-brand"><span class="wm">Reagent <i>Inventory</i></span><span class="wm-ko">시약 재고관리시스템</span></div>
+      <div class="work-brand"><span class="wm">Reagent<svg class="wm-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="0" y="54" width="46" height="46" rx="9"/><rect x="54" y="54" width="46" height="46" rx="9"/><rect class="top" x="27" y="0" width="46" height="46" rx="9"/></svg></span><span class="wm-ko">시약 재고관리시스템</span></div>
       <nav class="work-nav">
         <button id="home-btn"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>홈</span></button>
         <button id="side-scan-btn"><svg viewBox="0 0 24 24"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/><rect x="7.2" y="7.2" width="3.6" height="3.6" rx=".55"/><rect x="13.2" y="7.2" width="3.6" height="3.6" rx=".55"/><rect x="7.2" y="13.2" width="3.6" height="3.6" rx=".55"/></svg><span>스캔</span></button>
@@ -1268,7 +1268,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
       </nav>
       <div class="work-side-foot">
         <img class="work-agency-logo" src="assets/agency_logo.png" alt="기후에너지환경부 수도권대기환경청">
-        <div class="work-version">v4.1.8</div>
+        <div class="work-version">v4.1.9</div>
       </div>
 </aside>
   </div>
@@ -1599,7 +1599,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
         <div class="settings-desc">백업 파일과 프로그램 정보를 관리합니다.</div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">ReagentInventory</div><div class="setting-sub">시약·표준물질 재고관리 · MSDS·GHS 관리</div></div>
-          <div class="setting-control settings-version">v4.1.8<span class="settings-version-author">제작 이상석</span></div>
+          <div class="setting-control settings-version">v4.1.9<span class="settings-version-author">제작 이상석</span></div>
         </div>
         <div class="settings-actions">
           <button class="ghost" id="settings-data-folder">데이터 폴더 열기</button>
@@ -1673,7 +1673,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   let scanning = false;
   let scanMode = 'in'; // 'in' | 'out'
   let scanTargetId = null;
-  const APP_VERSION = '4.1.8';
+  const APP_VERSION = '4.1.9';
 
   // ---------- storage (Electron 파일 저장소 + 자동 백업 / 기존 localStorage 자동 마이그레이션) ----------
   function defaultSettings(){
@@ -5020,7 +5020,7 @@ html[data-theme="dark"] #scan-modal-backdrop{background:rgba(0,0,0,.14)!importan
 
 <style id="v417-system">
 /* ==========================================================================
-   화면 규칙 한 벌 (v4.1.8)
+   화면 규칙 한 벌 (v4.1.9)
    바탕은 옅은 회색, 내용은 테두리 없는 흰 카드. 구분은 여백과 가는 선으로만 한다.
    글꼴  Pretendard 한 가지(앱에 포함). 고정폭 글꼴 없음. 12px 미만 없음.
    크기  12(보조) · 13(라벨) · 14(본문·표·버튼) · 18(카드 제목) · 22(창 제목) · 26(화면 제목).
@@ -5054,9 +5054,11 @@ body,#app,.home-main,#landing-screen,.home-shell{background:var(--ui-page)!impor
 
 /* ---- 제목(워드마크) ---- */
 .work-brand,.home-brand{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;height:84px!important;padding:0 0 0 24px!important;border:0!important;font-family:"Pretendard Title",var(--sans)!important;font-size:18px!important;font-weight:800!important;letter-spacing:-.045em!important;color:var(--teal)!important;}
-/* 이름은 영문 로고(굵은 Reagent + 가는 Inventory), 한글 이름은 그 아래 작게 */
+/* 이름은 영문 로고(굵은 Reagent + 쌓인 상자), 한글 이름은 그 아래 작게 */
 .wm{display:block;font-family:"Pretendard Title",var(--sans);font-weight:800;letter-spacing:-.045em;line-height:1.1;color:var(--ink);white-space:nowrap;}
-.wm i{font-style:normal;font-weight:400;color:var(--ui-muted);}
+/* 마침표 자리에 쌓인 상자 셋: 재고(Inventory)를 뜻한다 */
+.wm svg.wm-mark{display:inline-block!important;width:.5em!important;height:.5em!important;margin-left:.09em;vertical-align:baseline;fill:var(--teal)!important;stroke:none!important;overflow:visible;}
+.wm svg.wm-mark .top{fill:color-mix(in srgb,var(--teal) 55%,var(--ui-card));}
 .wm-ko{display:block;font-family:var(--sans);font-weight:500;letter-spacing:0;line-height:1.2;color:var(--ui-muted);white-space:nowrap;}
 .work-brand .wm,.home-brand .wm{font-size:19px;}
 .work-brand .wm-ko,.home-brand .wm-ko{font-size:12px;margin-top:5px;}
