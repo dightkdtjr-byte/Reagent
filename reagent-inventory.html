@@ -1228,7 +1228,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
       <section class="home-scan-panel home-scan-live" id="home-scan-panel">
         <div class="home-scan-main home-camera-card">
           <div class="home-camera-head"><h2>통합 스캔</h2><div class="home-camera-tools"><span class="home-camera-state" id="home-camera-state"><i></i><b>카메라 준비 중</b></span><button type="button" class="home-camera-toggle" id="home-camera-toggle">카메라 중지</button></div></div>
-          <div id="home-reader-el" class="home-reader-el"><div class="home-reader-placeholder"><svg viewBox="0 0 24 24"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/><rect x="7.2" y="7.2" width="3.6" height="3.6" rx=".55"/><rect x="13.2" y="7.2" width="3.6" height="3.6" rx=".55"/><rect x="7.2" y="13.2" width="3.6" height="3.6" rx=".55"/></svg><span>카메라를 준비하고 있습니다</span></div></div>
+          <div id="home-reader-el" class="home-reader-el"><div class="home-reader-placeholder"><svg viewBox="0 0 24 24"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/><rect class="sc-b1" x="7.1" y="12.5" width="4.4" height="4.4" rx=".9"/><rect class="sc-b2" x="12.5" y="12.5" width="4.4" height="4.4" rx=".9"/><rect class="sc-b3" x="9.8" y="6.7" width="4.4" height="4.4" rx=".9" transform="rotate(-10 12 8.9)"/></svg><span>카메라를 준비하고 있습니다</span></div></div>
         </div>
         <div class="home-scan-entry">
           <div class="home-scan-input-row"><input id="home-scan-input" type="text" placeholder="RG0001 / ST0001 / 제품 바코드" autocomplete="off"><button id="home-scan-submit" type="button">입력</button><button class="home-scan-open compact" id="home-scan-open" type="button"><span>스캔 화면 열기</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
@@ -1268,7 +1268,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
       </nav>
       <div class="work-side-foot">
         <img class="work-agency-logo" src="assets/agency_logo.png" alt="기후에너지환경부 수도권대기환경청">
-        <div class="work-version">v4.1.11</div>
+        <div class="work-version">v4.1.12</div>
       </div>
 </aside>
   </div>
@@ -1293,7 +1293,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   <!-- 재고현황 -->
   <section class="tab active" id="tab-scan">
     <div class="panel">
-      <div id="reader-el"><div class="camera-fallback"><svg class="camera-fallback-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/><rect x="7.2" y="7.2" width="3.6" height="3.6" rx=".55"/><rect x="13.2" y="7.2" width="3.6" height="3.6" rx=".55"/><rect x="7.2" y="13.2" width="3.6" height="3.6" rx=".55"/></svg></div></div>
+      <div id="reader-el"><div class="camera-fallback"><svg class="camera-fallback-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/><rect class="sc-b1" x="7.1" y="12.5" width="4.4" height="4.4" rx=".9"/><rect class="sc-b2" x="12.5" y="12.5" width="4.4" height="4.4" rx=".9"/><rect class="sc-b3" x="9.8" y="6.7" width="4.4" height="4.4" rx=".9" transform="rotate(-10 12 8.9)"/></svg></div></div>
       <div class="scan-controls">
         <button class="primary" id="scan-start-btn">카메라 스캔 시작</button>
         <button class="ghost" id="scan-stop-btn" style="display:none;">스캔 중지</button>
@@ -1599,7 +1599,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
         <div class="settings-desc">백업 파일과 프로그램 정보를 관리합니다.</div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">ReagentInventory</div><div class="setting-sub">시약·표준물질 재고관리 · MSDS·GHS 관리</div></div>
-          <div class="setting-control settings-version">v4.1.11<span class="settings-version-author">제작 이상석</span></div>
+          <div class="setting-control settings-version">v4.1.12<span class="settings-version-author">제작 이상석</span></div>
         </div>
         <div class="settings-actions">
           <button class="ghost" id="settings-data-folder">데이터 폴더 열기</button>
@@ -1673,7 +1673,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   let scanning = false;
   let scanMode = 'in'; // 'in' | 'out'
   let scanTargetId = null;
-  const APP_VERSION = '4.1.11';
+  const APP_VERSION = '4.1.12';
 
   // ---------- storage (Electron 파일 저장소 + 자동 백업 / 기존 localStorage 자동 마이그레이션) ----------
   function defaultSettings(){
@@ -4249,7 +4249,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   function showCameraQrFallback(readerId){
     const id=readerId||activeScanReaderId,el=document.getElementById(id);if(!el)return;
     setScanGuide(id,false);
-    el.innerHTML=`<div class="camera-fallback"><svg class="camera-fallback-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/><rect x="7.2" y="7.2" width="3.6" height="3.6" rx=".55"/><rect x="13.2" y="7.2" width="3.6" height="3.6" rx=".55"/><rect x="7.2" y="13.2" width="3.6" height="3.6" rx=".55"/></svg></div>`;
+    el.innerHTML=`<div class="camera-fallback"><svg class="camera-fallback-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/><rect class="sc-b1" x="7.1" y="12.5" width="4.4" height="4.4" rx=".9"/><rect class="sc-b2" x="12.5" y="12.5" width="4.4" height="4.4" rx=".9"/><rect class="sc-b3" x="9.8" y="6.7" width="4.4" height="4.4" rx=".9" transform="rotate(-10 12 8.9)"/></svg></div>`;
     if(id==='home-reader-el'){setHomeCameraState('error','카메라 사용 불가');syncHomeCameraToggle(false);}
   }
   function preferredScanReader(){const home=document.getElementById('landing-screen');return home&&home.style.display!=='none'?'home-reader-el':'reader-el';}
@@ -5020,7 +5020,7 @@ html[data-theme="dark"] #scan-modal-backdrop{background:rgba(0,0,0,.14)!importan
 
 <style id="v417-system">
 /* ==========================================================================
-   화면 규칙 한 벌 (v4.1.11)
+   화면 규칙 한 벌 (v4.1.12)
    바탕은 옅은 회색, 내용은 테두리 없는 흰 카드. 구분은 여백과 가는 선으로만 한다.
    글꼴  Pretendard 한 가지(앱에 포함). 고정폭 글꼴 없음. 12px 미만 없음.
    크기  12(보조) · 13(라벨) · 14(본문·표·버튼) · 18(카드 제목) · 22(창 제목) · 26(화면 제목).
@@ -5172,6 +5172,12 @@ td.stock-cell{font-weight:600!important;}
 .home-reader-placeholder,#home-reader-el .camera-fallback,#reader-el .camera-fallback{background:var(--t-fill)!important;border:0!important;border-radius:16px!important;}
 #home-reader-el .camera-fallback .camera-fallback-icon,#reader-el .camera-fallback .camera-fallback-icon{background:transparent!important;}
 .home-scan-entry{border-color:var(--line)!important;}
+
+/* 스캔 칸 그림 안의 상자는 로고·아이콘과 같은 배치(둘은 쌓이고 하나는 올려놓는 중) */
+svg .sc-b1,svg .sc-b2,svg .sc-b3{stroke:none!important;}
+svg .sc-b1{fill:color-mix(in srgb,var(--teal) 78%,#000)!important;}
+svg .sc-b2{fill:var(--teal)!important;}
+svg .sc-b3{fill:color-mix(in srgb,var(--teal) 50%,var(--ui-card))!important;}
 
 /* ---- 창 ---- */
 .modal-backdrop{background:rgba(0,0,0,.45)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
