@@ -1268,7 +1268,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
       </nav>
       <div class="work-side-foot">
         <img class="work-agency-logo" src="assets/agency_logo.png" alt="기후에너지환경부 수도권대기환경청">
-        <div class="work-version">v4.1.13</div>
+        <div class="work-version">v4.1.14</div>
       </div>
 </aside>
   </div>
@@ -1599,7 +1599,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
         <div class="settings-desc">백업 파일과 프로그램 정보를 관리합니다.</div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">ReagentInventory</div><div class="setting-sub">시약·표준물질 재고관리 · MSDS·GHS 관리</div></div>
-          <div class="setting-control settings-version">v4.1.13<span class="settings-version-author">제작 이상석</span></div>
+          <div class="setting-control settings-version">v4.1.14<span class="settings-version-author">제작 이상석</span></div>
         </div>
         <div class="settings-actions">
           <button class="ghost" id="settings-data-folder">데이터 폴더 열기</button>
@@ -1673,7 +1673,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   let scanning = false;
   let scanMode = 'in'; // 'in' | 'out'
   let scanTargetId = null;
-  const APP_VERSION = '4.1.13';
+  const APP_VERSION = '4.1.14';
 
   // ---------- storage (Electron 파일 저장소 + 자동 백업 / 기존 localStorage 자동 마이그레이션) ----------
   function defaultSettings(){
@@ -5020,7 +5020,7 @@ html[data-theme="dark"] #scan-modal-backdrop{background:rgba(0,0,0,.14)!importan
 
 <style id="v417-system">
 /* ==========================================================================
-   화면 규칙 한 벌 (v4.1.13)
+   화면 규칙 한 벌 (v4.1.14)
    바탕은 옅은 회색, 내용은 테두리 없는 흰 카드. 구분은 여백과 가는 선으로만 한다.
    글꼴  Pretendard 한 가지(앱에 포함). 고정폭 글꼴 없음. 12px 미만 없음.
    크기  12(보조) · 13(라벨) · 14(본문·표·버튼) · 18(카드 제목) · 22(창 제목) · 26(화면 제목).
@@ -5201,6 +5201,38 @@ nav.tabs button.active{box-shadow:none!important;background:var(--ui-card)!impor
 /* ---- 알림 ---- */
 #toast{font-size:14px!important;border-radius:12px!important;box-shadow:none!important;background:#333D4B!important;color:#fff!important;}
 #toast.error{background:var(--t-bad)!important;}
+
+/* ---- 위계 보강 (v4.1.14): 숫자와 제목은 더 크고 굵게, 전체 수 칸은 파란 면, 남은 테두리 상자는 선·면으로 ---- */
+.work-head-title h1{font-size:28px!important;}
+.modal-box h3{font-family:"Pretendard Title",var(--sans)!important;font-size:24px!important;font-weight:800!important;letter-spacing:-.04em!important;}
+.settings-card h3,.msds-mgr-head h3,#bulk-panel-title,.form-editor-title,.form-preview-title,.home-camera-head h2{font-size:19px!important;}
+.home-module h2{font-family:"Pretendard Title",var(--sans)!important;font-size:28px!important;font-weight:800!important;}
+.work-sidebar .work-nav button.active,.home-sidebar nav button.active{font-weight:700!important;}
+.stat-chips .chip{min-height:96px!important;padding:18px 20px!important;font-weight:600!important;color:var(--ink-soft)!important;}
+.stat-chips .chip b{font-family:"Pretendard Title",var(--sans)!important;font-size:32px!important;font-weight:800!important;letter-spacing:-.04em!important;}
+.stat-chips .chip:first-child,.msds-mgr-head~.stat-chips .chip:first-child,.settings-card .stat-chips .chip:first-child,.panel .stat-chips .chip:first-child{background-color:var(--teal)!important;color:rgba(255,255,255,.86)!important;}
+.stat-chips .chip:first-child b,.stat-chips .chip.zero:first-child b{color:#fff!important;}
+.stat-chips .chip.clickable:first-child:hover{background-color:var(--teal-dark)!important;}
+html[data-theme="dark"] .stat-chips .chip:first-child{color:rgba(11,20,32,.78)!important;}
+html[data-theme="dark"] .stat-chips .chip:first-child b,html[data-theme="dark"] .stat-chips .chip.zero:first-child b{color:#0B1420!important;}
+html[data-theme="dark"] .stat-chips .chip.clickable:first-child:hover{background-color:var(--teal)!important;filter:brightness(1.08);}
+table tbody td{padding-top:13px!important;padding-bottom:13px!important;}
+button.primary:active:not(:disabled),button.ghost:active:not(:disabled),button.danger:active:not(:disabled){filter:brightness(.95);}
+/* 상세 창의 구역: 상자 테두리 대신 위쪽 가는 선과 여백 */
+#detail-modal-box .log-list{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;padding:22px 0 6px!important;margin-top:18px!important;box-shadow:none!important;}
+/* 스캔 창의 정보 상자: 테두리 대신 회색 면 */
+.ghs-inline,.confirm-box{border:0!important;background:var(--t-fill)!important;border-radius:14px!important;}
+.confirm-box .confirm-row{border-color:var(--t-fill-2)!important;}
+.toggle-group{border:0!important;background:var(--t-fill-2)!important;border-radius:10px!important;padding:3px!important;gap:2px;}
+.toggle-group button{border:0!important;border-radius:8px!important;}
+/* 서식 화면: 편집 칸은 테두리 없이, 미리보기 칸은 회색 면 */
+.form-editor-card{border:0!important;padding-left:0!important;padding-top:4px!important;background:transparent!important;}
+.form-preview-card{border:0!important;background:var(--t-fill)!important;border-radius:16px!important;}
+#form-label-preview{box-shadow:none!important;}
+.backup-directory,.backup-table-wrap{border:0!important;}
+/* 어두운 화면의 홈 카드: 사진이 시작되는 자리에 선이 보이지 않게 바탕과 덮개 색을 맞춤 */
+html[data-theme="dark"] .home-module{background-color:#17212E!important;}
+html[data-theme="dark"] .home-module-shade{background:linear-gradient(90deg,#17212E 0%,#17212E 52%,rgba(23,33,46,.86) 62%,rgba(23,33,46,.22) 84%,rgba(23,33,46,0) 100%)!important;}
 
 /* ---- 스크롤바 ---- */
 *::-webkit-scrollbar{width:10px;height:10px;} *::-webkit-scrollbar-track{background:transparent;}
