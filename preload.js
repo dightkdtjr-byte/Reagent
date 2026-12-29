@@ -62,6 +62,15 @@ contextBridge.exposeInMainWorld('inventoryMSDS', {
   delete: (document, opts) => ipcRenderer.invoke('inventory-msds:delete', document, opts)
 });
 
+// 프로그램 업데이트. 주소는 메인 프로세스에 고정돼 있고 화면에서는 넘기지 않는다.
+contextBridge.exposeInMainWorld('appUpdate', {
+  check: (auto) => ipcRenderer.invoke('app-update:check', !!auto),
+  apply: () => ipcRenderer.invoke('app-update:apply'),
+  restart: () => ipcRenderer.invoke('app-update:restart'),
+  openReleases: () => ipcRenderer.invoke('app-update:open-releases'),
+  onProgress: (fn) => { ipcRenderer.removeAllListeners('app-update:progress'); ipcRenderer.on('app-update:progress', (_e, p) => { try { fn(p); } catch {} }); }
+});
+
 // Curated source IDs only. No arbitrary URL or path accepted from renderer.
 contextBridge.exposeInMainWorld('inventorySafety', {
  catalog:()=>ipcRenderer.invoke('inventory-safety:catalog'),

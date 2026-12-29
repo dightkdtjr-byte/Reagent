@@ -1268,7 +1268,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
       </nav>
       <div class="work-side-foot">
         <img class="work-agency-logo" src="assets/agency_logo.png" alt="기후에너지환경부 수도권대기환경청">
-        <div class="work-version">v4.2.6</div>
+        <div class="work-version">v4.2.7</div>
       </div>
 </aside>
   </div>
@@ -1599,7 +1599,11 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
         <div class="settings-desc">백업 파일과 프로그램 정보를 관리합니다.</div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">ReagentInventory</div><div class="setting-sub">시약·표준물질 재고관리 · MSDS·GHS 관리</div></div>
-          <div class="setting-control settings-version">v4.2.6<span class="settings-version-author">제작 이상석</span></div>
+          <div class="setting-control settings-version">v4.2.7<span class="settings-version-author">제작 이상석</span></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-copy"><div class="setting-title">시작할 때 새 버전 확인</div><div class="setting-sub" id="settings-update-status">프로그램을 켤 때 새 버전이 있으면 알려 줍니다. 인터넷이 필요합니다.</div></div>
+          <div class="setting-control" style="display:flex;align-items:center;gap:12px;"><button class="ghost" id="settings-update-check" type="button">지금 확인</button><label class="setting-switch"><input type="checkbox" id="settings-auto-update"><span class="setting-slider"></span></label></div>
         </div>
         <div class="settings-actions">
           <button class="ghost" id="settings-data-folder">데이터 폴더 열기</button>
@@ -1673,11 +1677,11 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   let scanning = false;
   let scanMode = 'in'; // 'in' | 'out'
   let scanTargetId = null;
-  const APP_VERSION = '4.2.6';
+  const APP_VERSION = '4.2.7';
 
   // ---------- storage (Electron 파일 저장소 + 자동 백업 / 기존 localStorage 자동 마이그레이션) ----------
   function defaultSettings(){
-    return { theme:'system', accent:'blue', expiryWarningDays:30, defaultSort:'id', hideExpiredOrOutDefault:false, showArchivedDefault:false, defaultStartTab:'dashboard', autoBackup:true, backupRetention:30, printerName:'', labelWidthMm:62, labelHeightMm:29, customFormTemplates:[], msdsReviewMonths:12, labelShowGhs:true, autoFetchMsds:true };
+    return { theme:'system', accent:'blue', expiryWarningDays:30, defaultSort:'id', hideExpiredOrOutDefault:false, showArchivedDefault:false, defaultStartTab:'dashboard', autoBackup:true, backupRetention:30, printerName:'', labelWidthMm:62, labelHeightMm:29, customFormTemplates:[], msdsReviewMonths:12, labelShowGhs:true, autoFetchMsds:true, autoUpdateCheck:true };
   }
   function normalizeSettings(v){
     const d=defaultSettings(), x=Object.assign({},d,v||{});
@@ -1687,7 +1691,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
     if(!['id','name','expiry','stock','received'].includes(x.defaultSort)) x.defaultSort=d.defaultSort;
     if(!['dashboard','register'].includes(x.defaultStartTab)) x.defaultStartTab='dashboard';
     if(![7,30,60,90].includes(Number(x.backupRetention))) x.backupRetention=d.backupRetention; else x.backupRetention=Number(x.backupRetention);
-    delete x.seasonEffects; x.hideExpiredOrOutDefault=!!x.hideExpiredOrOutDefault; x.showArchivedDefault=!!x.showArchivedDefault; x.autoBackup=x.autoBackup!==false; x.printerName=String(x.printerName||''); const lw=Number(x.labelWidthMm),lh=Number(x.labelHeightMm); x.labelWidthMm=Number.isFinite(lw)?Math.max(15,Math.min(200,Math.round(lw*10)/10)):62; x.labelHeightMm=Number.isFinite(lh)?Math.max(15,Math.min(200,Math.round(lh*10)/10)):29; x.msdsReviewMonths=[0,6,12,24,36].includes(Number(x.msdsReviewMonths))?Number(x.msdsReviewMonths):12; x.labelShowGhs=x.labelShowGhs!==false; x.autoFetchMsds=x.autoFetchMsds!==false;
+    delete x.seasonEffects; x.hideExpiredOrOutDefault=!!x.hideExpiredOrOutDefault; x.showArchivedDefault=!!x.showArchivedDefault; x.autoBackup=x.autoBackup!==false; x.printerName=String(x.printerName||''); const lw=Number(x.labelWidthMm),lh=Number(x.labelHeightMm); x.labelWidthMm=Number.isFinite(lw)?Math.max(15,Math.min(200,Math.round(lw*10)/10)):62; x.labelHeightMm=Number.isFinite(lh)?Math.max(15,Math.min(200,Math.round(lh*10)/10)):29; x.msdsReviewMonths=[0,6,12,24,36].includes(Number(x.msdsReviewMonths))?Number(x.msdsReviewMonths):12; x.labelShowGhs=x.labelShowGhs!==false; x.autoFetchMsds=x.autoFetchMsds!==false; x.autoUpdateCheck=x.autoUpdateCheck!==false;
     x.customFormTemplates=Array.isArray(x.customFormTemplates)?x.customFormTemplates.slice(0,20).map((t,ti)=>({id:String(t?.id||('custom-'+Date.now()+'-'+ti)),title:String(t?.title||'사용자 서식').slice(0,30),fields:(Array.isArray(t?.fields)?t.fields:[]).slice(0,6).map((f,fi)=>({key:String(f?.key||('f'+(fi+1))),label:String(f?.label||('항목 '+(fi+1))).slice(0,30)}))})).filter(t=>t.fields.length):[];
     return x;
   }
@@ -4526,7 +4530,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
     val('settings-theme',s.theme); val('settings-accent',s.accent);
     val('settings-expiry-days',s.expiryWarningDays); val('settings-default-sort',s.defaultSort);
     chk('settings-hide-expired',s.hideExpiredOrOutDefault); chk('settings-show-archived',s.showArchivedDefault);
-    val('settings-msds-review',s.msdsReviewMonths); chk('settings-label-ghs',s.labelShowGhs); chk('settings-auto-msds',s.autoFetchMsds); renderGhsSettingsSummary();
+    val('settings-msds-review',s.msdsReviewMonths); chk('settings-label-ghs',s.labelShowGhs); chk('settings-auto-msds',s.autoFetchMsds); chk('settings-auto-update',s.autoUpdateCheck); renderGhsSettingsSummary();
     val('settings-start-tab',s.defaultStartTab); chk('settings-auto-backup',s.autoBackup); val('settings-backup-retention',s.backupRetention); val('settings-label-width',s.labelWidthMm); val('settings-label-height',s.labelHeightMm); updateLabelSizeDisplays();
     renderSettingsLabelPreview();
     refreshPrinterList();
@@ -4563,7 +4567,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
     const testPrint=document.getElementById('settings-test-print'); if(testPrint)testPrint.onclick=()=>printLabelsBrother([testLabelItem()]);
     const onCheck=(id,key)=>{const el=document.getElementById(id);if(el)el.onchange=async e=>updateSetting(key,!!e.target.checked);};
     onCheck('settings-hide-expired','hideExpiredOrOutDefault'); onCheck('settings-show-archived','showArchivedDefault'); onCheck('settings-auto-backup','autoBackup');
-    onChange('settings-msds-review','msdsReviewMonths',Number); onCheck('settings-label-ghs','labelShowGhs'); onCheck('settings-auto-msds','autoFetchMsds');
+    onChange('settings-msds-review','msdsReviewMonths',Number); onCheck('settings-label-ghs','labelShowGhs'); onCheck('settings-auto-msds','autoFetchMsds'); onCheck('settings-auto-update','autoUpdateCheck'); const ub=document.getElementById('settings-update-check'); if(ub) ub.onclick=()=>checkForUpdate(true);
     const ghsExport=document.getElementById('settings-ghs-export'); if(ghsExport)ghsExport.onclick=()=>exportGhsExcel();
     document.getElementById('settings-backup-now').onclick=exportBackup;
     const bundleBtn=document.getElementById('settings-export-bundle');if(bundleBtn)bundleBtn.onclick=exportBundle;
@@ -4833,6 +4837,64 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   const assistUI=ReagentAssistUI.install({db:()=>DB,category:()=>currentCategory,warningDays:()=>settings().expiryWarningDays,toast:showToast,confirm:safeConfirm,openDetail:openRecentItemDetail,dialogOpen:inventoryDialogOpen,quickOpen:quickSearchOpen,closeQuick:()=>closeQuickSearch(false)});
 
     // ---------- init ----------
+  // ---------- 프로그램 업데이트 ----------
+  // 켤 때(자동) 또는 설정의 [지금 확인](수동)으로 새 버전을 확인한다. 자동 확인은 실패해도 조용히 넘어간다.
+  let updateChecking=false;
+  function updateDialog(){
+    let bd=document.getElementById('update-backdrop');
+    if(!bd){
+      bd=document.createElement('div'); bd.id='update-backdrop'; bd.className='update-backdrop'; bd.style.display='none';
+      bd.innerHTML='<div class="update-box" role="dialog" aria-modal="true" aria-labelledby="update-title"><h3 id="update-title"></h3><p id="update-versions" class="update-versions"></p><p id="update-text" class="update-text"></p><div class="update-bar" id="update-bar" hidden><i></i></div><div class="update-actions"><button type="button" class="ghost" id="update-later"></button><button type="button" class="primary" id="update-go"></button></div></div>';
+      document.body.appendChild(bd);
+    }
+    const q=id=>document.getElementById(id);
+    return {bd,title:q('update-title'),versions:q('update-versions'),text:q('update-text'),bar:q('update-bar'),later:q('update-later'),go:q('update-go')};
+  }
+  function closeUpdateDialog(){ const bd=document.getElementById('update-backdrop'); if(bd) bd.style.display='none'; }
+  function showUpdateDialog(info){
+    const d=updateDialog();
+    d.title.textContent='새 버전이 있습니다';
+    d.versions.innerHTML=`<span>지금 ${escapeHtml(info.current)}</span><b>새 버전 ${escapeHtml(info.latest)}</b>`;
+    d.bar.hidden=true; d.versions.hidden=false; d.later.hidden=false; d.later.disabled=false; d.go.disabled=false; d.later.textContent='나중에'; d.later.onclick=closeUpdateDialog;
+    if(info.mode==='installer'){
+      d.text.textContent=info.reason||'설치 파일로 다시 설치해야 합니다.';
+      d.go.textContent='내려받기 페이지 열기';
+      d.go.onclick=async()=>{ try{ await window.appUpdate.openReleases(); }catch(e){ console.error(e); } closeUpdateDialog(); };
+    }else{
+      d.text.textContent='재고 자료는 그대로 두고 프로그램만 바꿉니다. 받은 뒤 프로그램이 다시 시작됩니다.';
+      d.go.textContent='지금 업데이트';
+      d.go.onclick=()=>runUpdate(info);
+    }
+    d.bd.style.display='flex'; d.go.focus();
+  }
+  async function runUpdate(info){
+    const d=updateDialog();
+    d.title.textContent='업데이트하는 중'; d.text.textContent='새 버전을 받고 있습니다. 창을 닫지 마세요.';
+    d.go.disabled=true; d.later.disabled=true; d.bar.hidden=false; const fill=d.bar.querySelector('i'); fill.style.width='4%';
+    // 서버가 전체 크기를 알려 주지 않을 때는(압축 전송) 받은 양을 글로 보여 주고, 막대는 받은 만큼 천천히 채운다.
+    window.appUpdate.onProgress(p=>{ if(!p) return; if(p.total>0) fill.style.width=Math.max(4,Math.min(96,Math.round(p.got/p.total*96)))+'%'; else{ fill.style.width=Math.max(4,Math.round(90*(1-Math.exp(-p.got/2500000))))+'%'; d.text.textContent=`새 버전을 받고 있습니다 (${(p.got/1048576).toFixed(1)} MB). 창을 닫지 마세요.`; } });
+    let r; try{ r=await window.appUpdate.apply(); }catch(e){ r={ok:false,error:String(e&&e.message||e)}; }
+    if(r&&r.ok){
+      fill.style.transition='none'; fill.style.width='100%'; d.versions.hidden=true; d.title.textContent='업데이트를 마쳤습니다'; d.text.textContent=`${r.version} 버전으로 바꿨습니다. 프로그램을 다시 시작합니다.`;
+      d.later.hidden=true; d.go.disabled=false; d.go.textContent='다시 시작'; d.go.onclick=()=>window.appUpdate.restart();
+      setTimeout(()=>{ try{ window.appUpdate.restart(); }catch(e){ console.error(e); } },1500);
+    }else{
+      d.bar.hidden=true; d.title.textContent='업데이트하지 못했습니다'; d.text.textContent=(r&&r.error)||'알 수 없는 오류가 났습니다.';
+      d.later.disabled=false; d.later.textContent='닫기'; d.go.disabled=false; d.go.textContent='다시 시도'; d.go.onclick=()=>runUpdate(info);
+    }
+  }
+  async function checkForUpdate(manual){
+    if(!window.appUpdate||updateChecking) return;
+    const status=document.getElementById('settings-update-status'), btn=document.getElementById('settings-update-check');
+    updateChecking=true; if(manual&&btn){btn.disabled=true;btn.textContent='확인하는 중';}
+    let r; try{ r=await window.appUpdate.check(!manual); }catch(e){ r={ok:false,error:String(e&&e.message||e)}; }
+    updateChecking=false; if(btn){btn.disabled=false;btn.textContent='지금 확인';}
+    if(r&&r.skipped) return;
+    if(!r||!r.ok){ if(manual){ if(status) status.textContent='새 버전을 확인하지 못했습니다: '+((r&&r.error)||'알 수 없는 오류'); showToast('새 버전을 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.',true); } return; }
+    if(r.available){ if(status) status.textContent=`새 버전 ${r.latest}이 있습니다 (지금 ${r.current}).`; showUpdateDialog(r); }
+    else if(manual){ if(status) status.textContent=`최신 버전입니다 (${r.current}).`; showToast('최신 버전입니다.'); }
+  }
+
   (async function init(){
     DB = await loadDB();
     try{ await window.GHSUI.preload(); }catch(e){ console.error(e); }
@@ -4846,6 +4908,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
     updateHeaderClock();
     setInterval(updateHeaderClock, 1000);
     history.replaceState({ view:'landing' }, '', location.href);
+    if(settings().autoUpdateCheck!==false) setTimeout(()=>{ checkForUpdate(false); },1200);
   })();
 
 })();
@@ -5022,7 +5085,7 @@ html[data-theme="dark"] #scan-modal-backdrop{background:rgba(0,0,0,.14)!importan
 
 <style id="v417-system">
 /* ==========================================================================
-   화면 규칙 한 벌 (v4.2.6)
+   화면 규칙 한 벌 (v4.2.7)
    바탕은 옅은 회색, 내용은 테두리 없는 흰 카드. 구분은 여백과 가는 선으로만 한다.
    글꼴  Pretendard 한 가지(앱에 포함). 고정폭 글꼴 없음. 12px 미만 없음.
    크기  12(보조) · 13(라벨) · 14(본문·표·버튼) · 18(카드 제목) · 22(창 제목) · 26(화면 제목).
@@ -5204,7 +5267,7 @@ nav.tabs button.active{box-shadow:none!important;background:var(--ui-card)!impor
 #toast{font-size:14px!important;border-radius:12px!important;box-shadow:none!important;background:#333D4B!important;color:#fff!important;}
 #toast.error{background:var(--t-bad)!important;}
 
-/* ---- 위계 보강 (v4.2.6): 숫자와 제목은 더 크고 굵게, 전체 수 칸은 파란 면, 남은 테두리 상자는 선·면으로 ---- */
+/* ---- 위계 보강 (v4.2.7): 숫자와 제목은 더 크고 굵게, 전체 수 칸은 파란 면, 남은 테두리 상자는 선·면으로 ---- */
 .work-head-title h1{font-size:28px!important;}
 .modal-box h3{font-family:"Pretendard Title",var(--sans)!important;font-size:24px!important;font-weight:800!important;letter-spacing:-.04em!important;}
 .settings-card h3,.msds-mgr-head h3,#bulk-panel-title,.form-editor-title,.form-preview-title,.home-camera-head h2{font-size:19px!important;}
@@ -5236,7 +5299,7 @@ button.primary:active:not(:disabled),button.ghost:active:not(:disabled),button.d
 html[data-theme="dark"] .home-module{background-color:#17212E!important;}
 html[data-theme="dark"] .home-module-shade{background:linear-gradient(90deg,#17212E 0%,#17212E 52%,rgba(23,33,46,.86) 62%,rgba(23,33,46,.22) 84%,rgba(23,33,46,0) 100%)!important;}
 
-/* ---- 보강 2 (v4.2.6): 큰 조작부, 검색 칸, 목록의 D-일 표시 ---- */
+/* ---- 보강 2 (v4.2.7): 큰 조작부, 검색 칸, 목록의 D-일 표시 ---- */
 /* 조작부는 44, 둥글기 12 */
 button.primary,button.ghost,button.danger,#home-scan-submit,#manual-code-submit,#home-scan-open,.form-add-template,.form-template-selector button{height:44px!important;padding:0 18px!important;font-size:15px!important;border-radius:12px!important;}
 input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],input:not([type]),select{height:44px!important;font-size:15px!important;border-radius:12px!important;}
@@ -5278,7 +5341,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--teal);}
 .work-brand .wm-ko,.home-brand .wm-ko{font-size:13px!important;margin-top:7px!important;}
 .settings-card h3,.msds-mgr-head h3,#bulk-panel-title,.form-editor-title,.form-preview-title,.home-camera-head h2{font-size:20px!important;letter-spacing:-.035em!important;}
 
-/* ---- 홈 스캔 칸 바로잡기 (v4.2.6) ---- */
+/* ---- 홈 스캔 칸 바로잡기 (v4.2.7) ---- */
 /* 시간·날짜 칸은 '25.09.15'까지 들어가는 너비로, 넘치면 자른다 */
 .home-scan-recent-row{grid-template-columns:62px minmax(0,1fr) auto auto!important;height:40px!important;min-height:40px!important;}
 .home-scan-recent-row .time,.scan-log-stamp{white-space:nowrap!important;overflow:hidden!important;}
@@ -5291,6 +5354,19 @@ input[type=checkbox],input[type=radio]{accent-color:var(--teal);}
 /* 켜진 카메라 영상은 상자를 늘리지 않고 상자 안을 꽉 채운다 */
 #home-reader-el [id$="__scan_region"]{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;min-height:0!important;}
 #home-reader-el video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;}
+
+/* ---- 업데이트 알림 창 ---- */
+.update-backdrop{position:fixed;inset:0;z-index:9500;align-items:center;justify-content:center;background:rgba(0,0,0,.45);}
+html[data-theme="dark"] .update-backdrop{background:rgba(0,0,0,.65);}
+.update-box{width:min(440px,92vw);background:var(--ui-card);border-radius:24px;padding:30px 28px 24px;box-shadow:0 16px 48px rgba(0,0,0,.18);}
+.update-box h3{margin:0 0 14px;font-family:"Pretendard Title",var(--sans);font-size:24px;font-weight:800;letter-spacing:-.04em;color:var(--ink);}
+.update-versions[hidden],.update-bar[hidden],.update-actions button[hidden]{display:none!important;}
+.update-versions{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:15px;color:var(--ui-muted);}
+.update-versions b{padding:4px 10px;border-radius:8px;background:var(--teal-tint);color:var(--teal);font-weight:700;}
+.update-text{margin:0;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+.update-bar{height:8px;margin-top:18px;border-radius:8px;background:var(--t-fill-2);overflow:hidden;}
+.update-bar i{display:block;height:100%;width:4%;border-radius:8px;background:var(--teal);transition:width .2s linear;}
+.update-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px;}
 
 /* ---- 스크롤바 ---- */
 *::-webkit-scrollbar{width:10px;height:10px;} *::-webkit-scrollbar-track{background:transparent;}

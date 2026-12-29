@@ -19,7 +19,7 @@ const fs = require('fs'), path = require('path');
   const bundlePath = path.join(home, 'bundle.zip');
   // LOCAL_TEST: Linux에서 미리 돌려볼 때 (XDG_CONFIG_HOME로 같은 위치를 쓰게 하고, 샌드박스 프록시 인증서를 무시)
   const extra = process.env.LOCAL_TEST ? ['--no-sandbox', '--ignore-certificate-errors'] : [];
-  const app = await electron.launch({executablePath: exe, args: [appDir, ...extra], env: {...process.env, APPDATA: path.join(home, 'AppData', 'Roaming'), LOCALAPPDATA: path.join(home, 'AppData', 'Local'), XDG_CONFIG_HOME: path.join(home, 'AppData', 'Roaming'), USERPROFILE: home, HOME: home}});
+  const app = await electron.launch({executablePath: exe, args: [appDir, ...extra], env: {...process.env, APPDATA: path.join(home, 'AppData', 'Roaming'), LOCALAPPDATA: path.join(home, 'AppData', 'Local'), XDG_CONFIG_HOME: path.join(home, 'AppData', 'Roaming'), USERPROFILE: home, HOME: home, REAGENT_NO_UPDATE_CHECK: '1'}});
   // 저장 창 대신: zip은 bundlePath로, 엑셀·텍스트는 제안된 (한글) 파일명 그대로 home 폴더에 저장한다. 폴더 열기는 기록만 한다.
   await app.evaluate(({dialog, shell}, {p, dir, sep}) => {
     globalThis.__shown = [];

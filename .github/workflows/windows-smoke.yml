@@ -23,9 +23,24 @@ jobs:
       - name: Run smoke
         shell: bash
         run: node scripts/win-smoke.js node_modules/electron/dist/electron.exe . out
+      # 프로그램 업데이트: 가짜 서버로 하는 단위 시험과, 옛 버전인 척하는 복사본을 실제로 띄워 저장소에서 받아 바꾸는 시험.
+      - name: Update unit test
+        shell: bash
+        run: node scripts/update-unit-test.js
+      - name: Update end-to-end test
+        shell: bash
+        run: node scripts/win-update-test.js node_modules/electron/dist/electron.exe . "$RUNNER_TEMP/update-out"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: windows-smoke
           path: out/pdf/*
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-update-test
+          path: |
+            ${{ runner.temp }}/update-out/*.png
+            ${{ runner.temp }}/update-out/report.json
           if-no-files-found: warn
