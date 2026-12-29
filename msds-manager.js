@@ -85,7 +85,7 @@
       const list=items(),s=settings();let missing=0,review=0,ghsMissing=0,kosha=0,docs=0;
       for(const r of list){const st=rowState(r,s),n=(r.msdsDocuments||[]).length;docs+=n;if(!n)missing++;if(st.state==='overdue'||st.state==='due-soon'||st.state==='unset')review++;if(!D.hasClassification(r))ghsMissing++;if((r.msdsDocuments||[]).some(d=>d.koshaChemId))kosha++;}
       const chips=E('div',undefined,'stat-chips');
-      const chip=(label,n,cls,filter)=>{const c=E('div',undefined,'chip clickable'+(cls&&n?' '+cls:''));c.innerHTML=`${esc(label)} <b>${n}</b>`;c.onclick=()=>{state.filter=state.filter===filter?'all':filter;draw();};if(state.filter===filter)c.style.borderColor='var(--teal-dark)';return c;};
+      const chip=(label,n,cls,filter)=>{const c=E('div',undefined,'chip clickable'+(cls&&n?' '+cls:'')+(n?'':' zero'));c.innerHTML=`${esc(label)} <b>${n}</b>`;c.onclick=()=>{state.filter=state.filter===filter?'all':filter;draw();};if(state.filter===filter)c.style.borderColor='var(--teal-dark)';return c;};
       chips.append(chip('활성 품목',list.length,'','all'),chip('MSDS 문서',docs,'','all'),chip('MSDS 없음',missing,'bad','msds-missing'),chip('검토 필요',review,'warn','msds-review'),chip('GHS 미입력',ghsMissing,'warn','ghs-missing'),chip('받은 MSDS (KOSHA)',kosha,'','kosha'));
       return chips;
     }
