@@ -1268,7 +1268,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
       </nav>
       <div class="work-side-foot">
         <img class="work-agency-logo" src="assets/agency_logo.png" alt="기후에너지환경부 수도권대기환경청">
-        <div class="work-version">v4.1.5</div>
+        <div class="work-version">v4.1.6</div>
       </div>
 </aside>
   </div>
@@ -1599,7 +1599,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
         <div class="settings-desc">백업 파일과 프로그램 정보를 관리합니다.</div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">ReagentInventory</div><div class="setting-sub">시약·표준물질 재고관리 · MSDS·GHS 관리</div></div>
-          <div class="setting-control settings-version">v4.1.5<span class="settings-version-author">제작 이상석</span></div>
+          <div class="setting-control settings-version">v4.1.6<span class="settings-version-author">제작 이상석</span></div>
         </div>
         <div class="settings-actions">
           <button class="ghost" id="settings-data-folder">데이터 폴더 열기</button>
@@ -1673,7 +1673,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   let scanning = false;
   let scanMode = 'in'; // 'in' | 'out'
   let scanTargetId = null;
-  const APP_VERSION = '4.1.5';
+  const APP_VERSION = '4.1.6';
 
   // ---------- storage (Electron 파일 저장소 + 자동 백업 / 기존 localStorage 자동 마이그레이션) ----------
   function defaultSettings(){
@@ -5037,7 +5037,7 @@ nav.tabs button{border-radius:999px!important;}
 
 <style id="v415-system">
 /* ==========================================================================
-   화면 규칙 한 벌 (v4.1.5)
+   화면 규칙 한 벌 (v4.1.6)
    글꼴  Pretendard 한 가지(앱에 포함). 굵기는 400·600·700만, 고정폭 글꼴은 쓰지 않는다.
    크기  12(보조) · 13(표·버튼) · 14(본문·입력) · 16(카드 제목) · 20(창 제목) · 24(화면 제목). 12 미만 금지.
    높이  입력·선택·버튼 36, 표와 카드 안의 작은 버튼 30.
@@ -5062,18 +5062,19 @@ code,kbd,samp,pre,.landing-clock,.clock-date,.clock-time,.work-version,.settings
 
 /* ---- 사이드바 ---- */
 .work-brand span,.home-brand span{white-space:nowrap;}
-.work-brand,.home-brand{display:flex!important;align-items:center!important;gap:8px!important;font-size:13.5px!important;font-weight:700!important;letter-spacing:-.02em!important;}
-.work-brand::before,.home-brand::before{content:"";flex:none;width:26px;height:26px;border-radius:6px;background:url(assets/app-icon.png) center/cover no-repeat;}
+.work-brand,.home-brand{display:flex!important;align-items:center!important;justify-content:flex-start!important;padding:0 0 0 30px!important;font-size:15px!important;font-weight:700!important;letter-spacing:-.03em!important;color:var(--ui-heading)!important;}
 .work-sidebar .work-nav button,.home-sidebar nav button{height:42px!important;min-height:42px!important;font-size:14px!important;font-weight:600!important;border-radius:999px!important;}
 .work-sidebar .work-nav button:not(.active):hover,.home-sidebar nav button:not(.active):hover{background:var(--sy-hover)!important;}
 .work-sidebar button.active,.home-sidebar nav button.active{background:var(--teal)!important;box-shadow:none!important;}
 .work-version{font-size:12px!important;opacity:.8;}
 
 /* ---- 화면 머리 ---- */
-.work-head-title h1{font-size:24px!important;font-weight:700!important;letter-spacing:-.02em!important;line-height:1.25!important;}
+.work-head-title h1{font-size:22px!important;font-weight:700!important;letter-spacing:-.03em!important;line-height:1.3!important;color:var(--ink)!important;}
 .work-head-title p{font-size:13px!important;margin-top:2px!important;}
 .work-head-title p:empty{display:none!important;}
-.home-title h1{font-size:30px!important;font-weight:700!important;letter-spacing:-.03em!important;}
+.home-title h1{font-size:26px!important;font-weight:700!important;letter-spacing:-.035em!important;line-height:1.25!important;color:var(--ink)!important;margin:0!important;}
+.home-title-line{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;}
+.home-title p:empty{display:none!important;}
 .landing-clock,.clock-date,.clock-time{font-size:12.5px!important;font-weight:400!important;color:var(--ui-muted)!important;letter-spacing:0!important;}
 .quick-search-trigger{height:36px!important;font-size:13px!important;font-weight:600!important;}
 .quick-search-trigger kbd{border:0!important;background:transparent!important;padding:0!important;font-size:12px!important;font-weight:400!important;color:var(--ui-muted)!important;box-shadow:none!important;}
