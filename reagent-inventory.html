@@ -1221,6 +1221,8 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
 <script>
 // 시작 화면이 지난번에 쓰던 밝기·색으로 바로 뜨게 한다 (재고 자료를 읽기 전이라 설정을 아직 모른다).
 try{var t=localStorage.getItem('reagent.theme'),c=localStorage.getItem('reagent.accent');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(c)document.documentElement.dataset.accent=c;}catch(e){}
+// 안전장치: 프로그램이 뜨다 멈춰도 시작 화면이 계속 덮고 있지 않게 한다.
+setTimeout(function(){var sp=document.getElementById('intro-splash');if(sp&&!sp.classList.contains('go'))sp.remove();},8000);
 </script>
 <div id="intro-splash" aria-hidden="true"><div class="sp-lockup"><span class="sp-wm">Reagent<span class="sp-mark"><i class="b1"></i><i class="b2"></i><i class="b3"></i></span></span><span class="sp-ko">시약 재고관리시스템</span></div></div>
 <div id="landing-screen">
@@ -1273,7 +1275,7 @@ try{var t=localStorage.getItem('reagent.theme'),c=localStorage.getItem('reagent.
       </nav>
       <div class="work-side-foot">
         <img class="work-agency-logo" src="assets/agency_logo.png" alt="기후에너지환경부 수도권대기환경청">
-        <div class="work-version">v4.2.9</div>
+        <div class="work-version">v4.3.0</div>
       </div>
 </aside>
   </div>
@@ -1604,7 +1606,7 @@ try{var t=localStorage.getItem('reagent.theme'),c=localStorage.getItem('reagent.
         <div class="settings-desc">백업 파일과 프로그램 정보를 관리합니다.</div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">ReagentInventory</div><div class="setting-sub">시약·표준물질 재고관리 · MSDS·GHS 관리</div></div>
-          <div class="setting-control settings-version">v4.2.9<span class="settings-version-author">제작 이상석</span></div>
+          <div class="setting-control settings-version">v4.3.0<span class="settings-version-author">제작 이상석</span></div>
         </div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">시작할 때 새 버전 확인</div><div class="setting-sub" id="settings-update-status">프로그램을 켤 때 새 버전이 있으면 알려 줍니다. 인터넷이 필요합니다.</div></div>
@@ -1682,7 +1684,7 @@ try{var t=localStorage.getItem('reagent.theme'),c=localStorage.getItem('reagent.
   let scanning = false;
   let scanMode = 'in'; // 'in' | 'out'
   let scanTargetId = null;
-  const APP_VERSION = '4.2.9';
+  const APP_VERSION = '4.3.0';
 
   // ---------- storage (Electron 파일 저장소 + 자동 백업 / 기존 localStorage 자동 마이그레이션) ----------
   function defaultSettings(){
@@ -4903,6 +4905,18 @@ try{var t=localStorage.getItem('reagent.theme'),c=localStorage.getItem('reagent.
     else if(manual){ if(status) status.textContent=`최신 버전입니다 (${r.current}).`; showToast('최신 버전입니다.'); }
   }
 
+  // 시작 화면: 첫 화면을 다 그린 뒤에 움직임을 시작한다 (느린 PC에서 창이 뜨기도 전에 지나가 버리지 않게).
+  // 클릭하거나 키를 누르면 바로 걷힌다. 누른 키는 그대로 입력 칸으로 간다(바코드 스캐너).
+  function startIntroSplash(){
+    const sp=document.getElementById('intro-splash'); if(!sp) return;
+    let done=false;
+    const off=()=>{ document.removeEventListener('keydown',skip,true); sp.removeEventListener('pointerdown',skip); };
+    const finish=()=>{ if(done) return; done=true; off(); sp.remove(); };
+    function skip(){ if(done) return; off(); sp.classList.add('bye'); setTimeout(finish,240); }
+    document.addEventListener('keydown',skip,true); sp.addEventListener('pointerdown',skip);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ sp.classList.add('go'); setTimeout(finish,4500); }));
+  }
+
   (async function init(){
     DB = await loadDB();
     try{ await window.GHSUI.preload(); }catch(e){ console.error(e); }
@@ -4912,12 +4926,12 @@ try{var t=localStorage.getItem('reagent.theme'),c=localStorage.getItem('reagent.
     applyTheme();
     bindSettings();
     renderSettings();
-    setTimeout(()=>{ const sp=document.getElementById('intro-splash'); if(sp) sp.remove(); },2900);
     goHome({pushState:false});
     updateHeaderClock();
     setInterval(updateHeaderClock, 1000);
     history.replaceState({ view:'landing' }, '', location.href);
-    if(settings().autoUpdateCheck!==false) setTimeout(()=>{ checkForUpdate(false); },1200);
+    startIntroSplash();
+    if(settings().autoUpdateCheck!==false) setTimeout(()=>{ checkForUpdate(false); },4800);
   })();
 
 })();
@@ -5094,7 +5108,7 @@ html[data-theme="dark"] #scan-modal-backdrop{background:rgba(0,0,0,.14)!importan
 
 <style id="v417-system">
 /* ==========================================================================
-   화면 규칙 한 벌 (v4.2.9)
+   화면 규칙 한 벌 (v4.3.0)
    바탕은 옅은 회색, 내용은 테두리 없는 흰 카드. 구분은 여백과 가는 선으로만 한다.
    글꼴  Pretendard 한 가지(앱에 포함). 고정폭 글꼴 없음. 12px 미만 없음.
    크기  12(보조) · 13(라벨) · 14(본문·표·버튼) · 18(카드 제목) · 22(창 제목) · 26(화면 제목).
@@ -5276,7 +5290,7 @@ nav.tabs button.active{box-shadow:none!important;background:var(--ui-card)!impor
 #toast{font-size:14px!important;border-radius:12px!important;box-shadow:none!important;background:#333D4B!important;color:#fff!important;}
 #toast.error{background:var(--t-bad)!important;}
 
-/* ---- 위계 보강 (v4.2.9): 숫자와 제목은 더 크고 굵게, 전체 수 칸은 파란 면, 남은 테두리 상자는 선·면으로 ---- */
+/* ---- 위계 보강 (v4.3.0): 숫자와 제목은 더 크고 굵게, 전체 수 칸은 파란 면, 남은 테두리 상자는 선·면으로 ---- */
 .work-head-title h1{font-size:28px!important;}
 .modal-box h3{font-family:"Pretendard Title",var(--sans)!important;font-size:24px!important;font-weight:800!important;letter-spacing:-.04em!important;}
 .settings-card h3,.msds-mgr-head h3,#bulk-panel-title,.form-editor-title,.form-preview-title,.home-camera-head h2{font-size:19px!important;}
@@ -5308,7 +5322,7 @@ button.primary:active:not(:disabled),button.ghost:active:not(:disabled),button.d
 html[data-theme="dark"] .home-module{background-color:#17212E!important;}
 html[data-theme="dark"] .home-module-shade{background:linear-gradient(90deg,#17212E 0%,#17212E 52%,rgba(23,33,46,.86) 62%,rgba(23,33,46,.22) 84%,rgba(23,33,46,0) 100%)!important;}
 
-/* ---- 보강 2 (v4.2.9): 큰 조작부, 검색 칸, 목록의 D-일 표시 ---- */
+/* ---- 보강 2 (v4.3.0): 큰 조작부, 검색 칸, 목록의 D-일 표시 ---- */
 /* 조작부는 44, 둥글기 12 */
 button.primary,button.ghost,button.danger,#home-scan-submit,#manual-code-submit,#home-scan-open,.form-add-template,.form-template-selector button{height:44px!important;padding:0 18px!important;font-size:15px!important;border-radius:12px!important;}
 input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],input:not([type]),select{height:44px!important;font-size:15px!important;border-radius:12px!important;}
@@ -5350,7 +5364,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--teal);}
 .work-brand .wm-ko,.home-brand .wm-ko{font-size:13px!important;margin-top:7px!important;}
 .settings-card h3,.msds-mgr-head h3,#bulk-panel-title,.form-editor-title,.form-preview-title,.home-camera-head h2{font-size:20px!important;letter-spacing:-.035em!important;}
 
-/* ---- 홈 스캔 칸 바로잡기 (v4.2.9) ---- */
+/* ---- 홈 스캔 칸 바로잡기 (v4.3.0) ---- */
 /* 시간·날짜 칸은 '25.09.15'까지 들어가는 너비로, 넘치면 자른다 */
 .home-scan-recent-row{grid-template-columns:62px minmax(0,1fr) auto auto!important;height:40px!important;min-height:40px!important;}
 .home-scan-recent-row .time,.scan-log-stamp{white-space:nowrap!important;overflow:hidden!important;}
@@ -5377,7 +5391,7 @@ html[data-theme="dark"] .update-backdrop{background:rgba(0,0,0,.65);}
 .update-bar i{display:block;height:100%;width:4%;border-radius:8px;background:var(--teal);transition:width .2s linear;}
 .update-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px;}
 
-/* ---- 움직임 (v4.2.9) ----
+/* ---- 움직임 (v4.3.0) ----
    원칙: 사용자가 한 일에 대한 반응만 움직인다. 짧게(0.1~0.3초), 조금만(6~12px), 끝은 부드럽게.
    혼자 계속 도는 장식은 넣지 않는다. 들어갈 때 상자가 넘어갈 듯 말 듯 하다 자리 잡는 시작 화면 한 번만 예외.
    운영체제에서 '애니메이션 줄이기'를 켠 PC에서는 모두 끈다(맨 아래). */
@@ -5412,19 +5426,25 @@ section.tab.active,#landing-screen .home-main{animation:m-screen .24s var(--m-ou
 .home-scan-recent-row.just,.log-item.just{animation:m-just 1.4s var(--m-out);}
 
 /* 들어갈 때 한 번: 화면 가운데에서 아래 두 상자가 떨어져 놓이고, 위 상자는 넘어갈 듯 말 듯 기울다가 자리를 잡는다.
-   클릭을 막지 않고(pointer-events:none) 2.4초쯤 뒤에 걷힌다. */
-#intro-splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:var(--ui-page);pointer-events:none;animation:sp-out .3s ease-in 2.05s forwards;}
-.sp-lockup{display:flex;flex-direction:column;align-items:flex-start;animation:sp-word .36s var(--m-out) backwards;}
+   프로그램이 다 뜬 뒤(.go)에 시작해 4초 남짓 보이고 걷힌다. 클릭하거나 키를 누르면 바로 걷힌다(.bye). */
+#intro-splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:var(--ui-page);}
+#intro-splash:not(.go) .sp-lockup{visibility:hidden;}
+#intro-splash.go{animation:sp-out .4s ease-in 3.95s forwards;}
+#intro-splash.bye{animation:sp-out .2s ease-in forwards!important;}
+.sp-lockup{display:flex;flex-direction:column;align-items:flex-start;}
 .sp-wm{display:inline-flex;align-items:baseline;font-family:"Pretendard Title",var(--sans);font-weight:800;font-size:92px;line-height:1;letter-spacing:-.045em;color:var(--ink);}
-/* 상자는 SVG가 아니라 일반 요소로 그린다: 프로그램이 자료를 읽느라 바쁜 동안에도 움직임이 끊기지 않게 하기 위함 */
+/* 상자는 SVG가 아니라 일반 요소로 그린다: 프로그램이 바쁜 동안에도 움직임이 끊기지 않게 하기 위함 */
 .sp-mark{position:relative;display:inline-block;width:.54em;height:.68em;margin-left:.1em;}
-.sp-mark i{position:absolute;width:46%;height:36.5%;border-radius:19.5%;will-change:transform,opacity;}
-.sp-mark .b1{left:0;bottom:0;}.sp-mark .b2{left:54%;bottom:0;}.sp-mark .b3{left:27%;top:15.9%;}
-.sp-ko{margin-top:16px;font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--ui-muted);animation:sp-ko .36s ease-out .5s backwards;}
-.sp-mark i{transform-origin:50% 100%;}
-.sp-mark .b1{background:color-mix(in srgb,var(--teal) 78%,#000);animation:sp-fall .5s .1s both;}
-.sp-mark .b2{background:var(--teal);animation:sp-fall .5s .22s both;}
-.sp-mark .b3{background:color-mix(in srgb,var(--teal) 50%,var(--ui-card));transform-origin:50% 50%;animation:sp-teeter 1.5s .42s both;}
+.sp-mark i{position:absolute;width:46%;height:36.5%;border-radius:19.5%;will-change:transform,opacity;transform-origin:50% 100%;}
+.sp-mark .b1{left:0;bottom:0;background:color-mix(in srgb,var(--teal) 78%,#000);}
+.sp-mark .b2{left:54%;bottom:0;background:var(--teal);}
+.sp-mark .b3{left:27%;top:15.9%;background:color-mix(in srgb,var(--teal) 50%,var(--ui-card));transform-origin:50% 50%;}
+.sp-ko{margin-top:16px;font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--ui-muted);}
+#intro-splash.go .sp-lockup{animation:sp-word .45s var(--m-out) backwards;}
+#intro-splash.go .b1{animation:sp-fall .75s .25s both;}
+#intro-splash.go .b2{animation:sp-fall .75s .55s both;}
+#intro-splash.go .b3{animation:sp-teeter 2.6s 1s both;}
+#intro-splash.go .sp-ko{animation:sp-ko .45s ease-out 1.2s backwards;}
 @keyframes sp-word{from{opacity:0;transform:translateY(10px);}}
 @keyframes sp-ko{from{opacity:0;transform:translateY(6px);}}
 @keyframes sp-fall{
@@ -5434,20 +5454,20 @@ section.tab.active,#landing-screen .home-main{animation:m-screen .24s var(--m-ou
   78%{transform:translateY(-16%) scale(.98,1.03);animation-timing-function:cubic-bezier(.5,0,.8,.6);}
   100%{transform:translateY(0) scale(1,1);}
 }
-/* 위 상자: 내려앉은 뒤 오른쪽 아래 모서리를 축으로 넘어갈 듯 기울었다가(36도), 되돌아와 왼쪽으로 한 번 흔들리고 -10도로 자리를 잡는다.
+/* 위 상자: 내려앉은 뒤 오른쪽 아래 모서리를 축으로 넘어갈 듯 기울었다가(37도) 잠깐 머뭇거리고, 되돌아와 왼쪽으로 한 번 흔들린 뒤 -10도로 자리를 잡는다.
    모서리 축 회전을 '가운데 기준 회전 + 이동'으로 풀어 쓴 값이다 (단위는 상자 크기의 %). */
 @keyframes sp-teeter{
   0%{opacity:0;transform:translate(0,-420%) rotate(0deg);animation-timing-function:cubic-bezier(.5,0,1,.6);}
   4%{opacity:1;}
   15%{transform:translate(0.00%,0.00%) rotate(0deg);animation-timing-function:cubic-bezier(.2,.7,.3,1);}
-  36%{transform:translate(32.89%,-18.61%) rotate(31deg);animation-timing-function:cubic-bezier(.4,0,.6,1);}
-  47%{transform:translate(38.94%,-19.84%) rotate(36deg);animation-timing-function:cubic-bezier(.5,0,.9,.5);}
-  52%{transform:translate(36.51%,-19.41%) rotate(34deg);animation-timing-function:cubic-bezier(.5,0,.9,.5);}
-  64%{transform:translate(0.00%,0.00%) rotate(0deg);animation-timing-function:cubic-bezier(.2,.7,.3,1);}
-  74%{transform:translate(-19.00%,-13.55%) rotate(-19deg);animation-timing-function:cubic-bezier(.5,0,.8,.5);}
-  83%{transform:translate(-4.55%,-4.17%) rotate(-5deg);animation-timing-function:cubic-bezier(.2,.7,.4,1);}
-  90%{transform:translate(-12.53%,-9.97%) rotate(-13deg);animation-timing-function:cubic-bezier(.4,0,.6,1);}
-  95%{transform:translate(-8.44%,-7.21%) rotate(-9deg);animation-timing-function:cubic-bezier(.4,0,.6,1);}
+  33%{transform:translate(31.70%,-18.30%) rotate(30deg);animation-timing-function:cubic-bezier(.4,0,.6,1);}
+  45%{transform:translate(40.16%,-20.02%) rotate(37deg);animation-timing-function:cubic-bezier(.4,0,.6,1);}
+  54%{transform:translate(37.72%,-19.64%) rotate(35deg);animation-timing-function:cubic-bezier(.5,0,.9,.5);}
+  66%{transform:translate(0.00%,0.00%) rotate(0deg);animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+  76%{transform:translate(-19.00%,-13.55%) rotate(-19deg);animation-timing-function:cubic-bezier(.5,0,.8,.5);}
+  85%{transform:translate(-4.55%,-4.17%) rotate(-5deg);animation-timing-function:cubic-bezier(.2,.7,.4,1);}
+  92%{transform:translate(-12.53%,-9.97%) rotate(-13deg);animation-timing-function:cubic-bezier(.4,0,.6,1);}
+  96%{transform:translate(-8.44%,-7.21%) rotate(-9deg);animation-timing-function:cubic-bezier(.4,0,.6,1);}
   100%{transform:translate(0%,0%) rotate(-10deg);}
 }
 @keyframes sp-out{to{opacity:0;visibility:hidden;}}
