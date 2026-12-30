@@ -27,6 +27,10 @@ jobs:
       - name: Update unit test
         shell: bash
         run: node scripts/update-unit-test.js
+      # 시작 화면을 실제 속도로 연속 촬영해 아티팩트로 남긴다.
+      - name: Intro capture
+        shell: bash
+        run: node scripts/win-intro-capture.js node_modules/electron/dist/electron.exe . "$RUNNER_TEMP/intro-out"
       - name: Update end-to-end test
         shell: bash
         run: node scripts/win-update-test.js node_modules/electron/dist/electron.exe . "$RUNNER_TEMP/update-out"
@@ -35,6 +39,14 @@ jobs:
         with:
           name: windows-smoke
           path: out/pdf/*
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-intro
+          path: |
+            ${{ runner.temp }}/intro-out/*.jpg
+            ${{ runner.temp }}/intro-out/marks.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()

@@ -364,6 +364,9 @@ function createWindow() {
     minHeight: 680,
     icon: path.join(__dirname, 'icon.ico'),
     autoHideMenuBar: true,
+    // 첫 화면이 준비된 뒤에 최대화해서 보인다 (빈 흰 창이 먼저 뜨거나, 뜬 뒤에 크기가 바뀌며 깜박이지 않게).
+    show: false,
+    backgroundColor: '#F2F4F6',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -382,12 +385,21 @@ function createWindow() {
   };
   win.on('focus', refocusRenderer);
   win.on('restore', refocusRenderer);
+  // 처음부터 넓게 사용하도록 최대화 상태로 보인다. 준비 신호가 오지 않아도 4초 뒤에는 보인다.
+  let revealed = false;
+  const reveal = () => {
+    if(revealed || win.isDestroyed()) return;
+    revealed = true;
+    try{ win.maximize(); }catch{}
+    try{ win.show(); }catch{}
+  };
+  win.once('ready-to-show', reveal);
+  setTimeout(reveal, 4000);
   win.webContents.on('did-finish-load', () => {
+    reveal();
     try{ if(!win.isMaximized()) win.maximize(); }catch{}
     refocusRenderer();
   });
-  // 처음부터 넓게 사용하도록 최대화 상태로 시작
-  try{ win.maximize(); }catch{}
   win.loadFile('reagent-inventory.html');
 
 }
