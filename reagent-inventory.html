@@ -1268,7 +1268,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
       </nav>
       <div class="work-side-foot">
         <img class="work-agency-logo" src="assets/agency_logo.png" alt="기후에너지환경부 수도권대기환경청">
-        <div class="work-version">v4.2.7</div>
+        <div class="work-version">v4.2.8</div>
       </div>
 </aside>
   </div>
@@ -1599,7 +1599,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
         <div class="settings-desc">백업 파일과 프로그램 정보를 관리합니다.</div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">ReagentInventory</div><div class="setting-sub">시약·표준물질 재고관리 · MSDS·GHS 관리</div></div>
-          <div class="setting-control settings-version">v4.2.7<span class="settings-version-author">제작 이상석</span></div>
+          <div class="setting-control settings-version">v4.2.8<span class="settings-version-author">제작 이상석</span></div>
         </div>
         <div class="setting-row">
           <div class="setting-copy"><div class="setting-title">시작할 때 새 버전 확인</div><div class="setting-sub" id="settings-update-status">프로그램을 켤 때 새 버전이 있으면 알려 줍니다. 인터넷이 필요합니다.</div></div>
@@ -1677,7 +1677,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
   let scanning = false;
   let scanMode = 'in'; // 'in' | 'out'
   let scanTargetId = null;
-  const APP_VERSION = '4.2.7';
+  const APP_VERSION = '4.2.8';
 
   // ---------- storage (Electron 파일 저장소 + 자동 백업 / 기존 localStorage 자동 마이그레이션) ----------
   function defaultSettings(){
@@ -4141,6 +4141,8 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
     });
   }
 
+  // 방금(1.5초 안에) 생긴 기록인지. 목록을 다시 그릴 때 그 줄만 한 번 강조하는 데 쓴다.
+  function isJustLogged(l){ const t=new Date(l&&l.date).getTime(); return Number.isFinite(t) && Math.abs(Date.now()-t)<1500; }
   function renderHomeRecentPanel(listId,category){
     const wrap=document.getElementById(listId);if(!wrap)return;
     const rows=recentMovementRows(category,10);
@@ -4148,7 +4150,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
     wrap.innerHTML=rows.map(({l,index})=>{
       const stamp=recentStamp(l.date);
       const movementType=recentMovementType(l);const type=movementType==='out'?'출고':'입고',cls=movementType==='out'?'out':'in';
-      return `<div class="home-scan-recent-row recent-detail-link" data-item-id="${escapeHtml(l.id||'')}" title="클릭하여 세부내역 보기"><span class="time">${escapeHtml(stamp)}</span><span class="name">${escapeHtml(l.name||l.id||'')}</span><span class="act ${cls}">${type}</span>${recentDeleteButton(index,l,'home-delete')}</div>`;
+      return `<div class="home-scan-recent-row recent-detail-link${isJustLogged(l)?' just':''}" data-item-id="${escapeHtml(l.id||'')}" title="클릭하여 세부내역 보기"><span class="time">${escapeHtml(stamp)}</span><span class="name">${escapeHtml(l.name||l.id||'')}</span><span class="act ${cls}">${type}</span>${recentDeleteButton(index,l,'home-delete')}</div>`;
     }).join('');
     bindRecentLogDeleteButtons(wrap);
     bindRecentDetailLinks(wrap);
@@ -4171,7 +4173,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
         const handlerTag=l.handler?` · ${escapeHtml(l.handler)}`:'';
         const roundTag=l.batchId?` · 입고회차 ${escapeHtml(intakeRoundLabel(l.batchId))}`:'';
         const stamp=recentStamp(l.date);
-        return `<div class="log-item recent-detail-link" data-item-id="${escapeHtml(l.id||'')}" title="클릭하여 세부내역 보기"><span class="scan-log-stamp">${escapeHtml(stamp)}</span><span class="scan-log-main"><b>${escapeHtml(l.name||l.id||'')}</b> · ${escapeHtml(l.id||'')}${roundTag}${handlerTag}</span><span class="scan-log-actions"><span class="qty ${cls}">${qtyLabel}</span><span class="scan-log-type ${cls}">${typeLabel}</span>${recentDeleteButton(index,l,'scan-delete')}</span></div>`;
+        return `<div class="log-item recent-detail-link${isJustLogged(l)?' just':''}" data-item-id="${escapeHtml(l.id||'')}" title="클릭하여 세부내역 보기"><span class="scan-log-stamp">${escapeHtml(stamp)}</span><span class="scan-log-main"><b>${escapeHtml(l.name||l.id||'')}</b> · ${escapeHtml(l.id||'')}${roundTag}${handlerTag}</span><span class="scan-log-actions"><span class="qty ${cls}">${qtyLabel}</span><span class="scan-log-type ${cls}">${typeLabel}</span>${recentDeleteButton(index,l,'scan-delete')}</span></div>`;
       }).join('');
       return `<section class="scan-log-card ${category}"><h4>${title}</h4>${items||'<div class="scan-log-empty">최근 내역이 없습니다.</div>'}</section>`;
     };
@@ -4904,6 +4906,7 @@ html[data-theme="dark"] .safety-download-dialog textarea { background:#0f1821; c
     applyTheme();
     bindSettings();
     renderSettings();
+    document.documentElement.classList.add('intro'); setTimeout(()=>document.documentElement.classList.remove('intro'),1800);
     goHome({pushState:false});
     updateHeaderClock();
     setInterval(updateHeaderClock, 1000);
@@ -5085,7 +5088,7 @@ html[data-theme="dark"] #scan-modal-backdrop{background:rgba(0,0,0,.14)!importan
 
 <style id="v417-system">
 /* ==========================================================================
-   화면 규칙 한 벌 (v4.2.7)
+   화면 규칙 한 벌 (v4.2.8)
    바탕은 옅은 회색, 내용은 테두리 없는 흰 카드. 구분은 여백과 가는 선으로만 한다.
    글꼴  Pretendard 한 가지(앱에 포함). 고정폭 글꼴 없음. 12px 미만 없음.
    크기  12(보조) · 13(라벨) · 14(본문·표·버튼) · 18(카드 제목) · 22(창 제목) · 26(화면 제목).
@@ -5251,7 +5254,7 @@ svg .sc-b3{fill:color-mix(in srgb,var(--teal) 50%,var(--ui-card))!important;}
 /* ---- 창 ---- */
 .modal-backdrop{background:rgba(0,0,0,.45)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 html[data-theme="dark"] .modal-backdrop{background:rgba(0,0,0,.65)!important;}
-.modal-box{box-shadow:0 16px 48px rgba(0,0,0,.18)!important;animation:none!important;border-radius:24px!important;border:0!important;}
+.modal-box{box-shadow:0 16px 48px rgba(0,0,0,.18)!important;border-radius:24px!important;border:0!important;}
 .modal-box h3{font-size:22px!important;font-weight:700!important;letter-spacing:-.03em;color:var(--ink)!important;}
 #scan-modal-backdrop .scan-result{border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important;}
 .history-list{border:0!important;border-radius:0!important;}
@@ -5267,7 +5270,7 @@ nav.tabs button.active{box-shadow:none!important;background:var(--ui-card)!impor
 #toast{font-size:14px!important;border-radius:12px!important;box-shadow:none!important;background:#333D4B!important;color:#fff!important;}
 #toast.error{background:var(--t-bad)!important;}
 
-/* ---- 위계 보강 (v4.2.7): 숫자와 제목은 더 크고 굵게, 전체 수 칸은 파란 면, 남은 테두리 상자는 선·면으로 ---- */
+/* ---- 위계 보강 (v4.2.8): 숫자와 제목은 더 크고 굵게, 전체 수 칸은 파란 면, 남은 테두리 상자는 선·면으로 ---- */
 .work-head-title h1{font-size:28px!important;}
 .modal-box h3{font-family:"Pretendard Title",var(--sans)!important;font-size:24px!important;font-weight:800!important;letter-spacing:-.04em!important;}
 .settings-card h3,.msds-mgr-head h3,#bulk-panel-title,.form-editor-title,.form-preview-title,.home-camera-head h2{font-size:19px!important;}
@@ -5299,7 +5302,7 @@ button.primary:active:not(:disabled),button.ghost:active:not(:disabled),button.d
 html[data-theme="dark"] .home-module{background-color:#17212E!important;}
 html[data-theme="dark"] .home-module-shade{background:linear-gradient(90deg,#17212E 0%,#17212E 52%,rgba(23,33,46,.86) 62%,rgba(23,33,46,.22) 84%,rgba(23,33,46,0) 100%)!important;}
 
-/* ---- 보강 2 (v4.2.7): 큰 조작부, 검색 칸, 목록의 D-일 표시 ---- */
+/* ---- 보강 2 (v4.2.8): 큰 조작부, 검색 칸, 목록의 D-일 표시 ---- */
 /* 조작부는 44, 둥글기 12 */
 button.primary,button.ghost,button.danger,#home-scan-submit,#manual-code-submit,#home-scan-open,.form-add-template,.form-template-selector button{height:44px!important;padding:0 18px!important;font-size:15px!important;border-radius:12px!important;}
 input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],input:not([type]),select{height:44px!important;font-size:15px!important;border-radius:12px!important;}
@@ -5341,7 +5344,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--teal);}
 .work-brand .wm-ko,.home-brand .wm-ko{font-size:13px!important;margin-top:7px!important;}
 .settings-card h3,.msds-mgr-head h3,#bulk-panel-title,.form-editor-title,.form-preview-title,.home-camera-head h2{font-size:20px!important;letter-spacing:-.035em!important;}
 
-/* ---- 홈 스캔 칸 바로잡기 (v4.2.7) ---- */
+/* ---- 홈 스캔 칸 바로잡기 (v4.2.8) ---- */
 /* 시간·날짜 칸은 '25.09.15'까지 들어가는 너비로, 넘치면 자른다 */
 .home-scan-recent-row{grid-template-columns:62px minmax(0,1fr) auto auto!important;height:40px!important;min-height:40px!important;}
 .home-scan-recent-row .time,.scan-log-stamp{white-space:nowrap!important;overflow:hidden!important;}
@@ -5367,6 +5370,60 @@ html[data-theme="dark"] .update-backdrop{background:rgba(0,0,0,.65);}
 .update-bar{height:8px;margin-top:18px;border-radius:8px;background:var(--t-fill-2);overflow:hidden;}
 .update-bar i{display:block;height:100%;width:4%;border-radius:8px;background:var(--teal);transition:width .2s linear;}
 .update-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px;}
+
+/* ---- 움직임 (v4.2.8) ----
+   원칙: 사용자가 한 일에 대한 반응만 움직인다. 짧게(0.1~0.3초), 조금만(6~12px), 끝은 부드럽게.
+   혼자 계속 도는 장식은 넣지 않는다. 처음 켤 때 로고 상자가 내려앉는 것 한 번만 예외.
+   운영체제에서 '애니메이션 줄이기'를 켠 PC에서는 모두 끈다(맨 아래). */
+:root{--m-out:cubic-bezier(.2,.8,.2,1);--m-spring:cubic-bezier(.3,1.4,.5,1);}
+
+/* 누르는 반응: 버튼이 살짝 눌린다 */
+button{transition:background-color .15s ease,color .15s ease,opacity .15s ease,transform .12s var(--m-out)!important;}
+button:active:not(:disabled),#home-scan-submit:active:not(:disabled),#manual-code-submit:active:not(:disabled),#home-scan-open:active:not(:disabled){transform:scale(.96)!important;}
+.work-nav button:active:not(:disabled),.home-sidebar nav button:active:not(:disabled){transform:scale(.98)!important;}
+button.home-module:active:not(:disabled){transform:scale(.99)!important;}
+input,select,textarea{transition:background-color .15s ease,border-color .15s ease!important;}
+tbody tr,.log-item,.home-scan-recent-row,.chip{transition:background-color .15s ease;}
+
+/* 홈 카드: 올리면 사진이 조금 다가오고 화살표가 나아간다 */
+.home-module-photo img{transition:transform .5s var(--m-out);}
+.home-module:hover .home-module-photo img{transform:scale(1.035);}
+.home-go{transition:transform .25s var(--m-out);}
+.home-module:hover .home-go{transform:translateX(5px);}
+
+/* 창이 열릴 때: 뒤 배경은 서서히, 창은 아래에서 살짝 올라온다 */
+@keyframes m-fade{from{opacity:0;}}
+@keyframes m-rise{from{opacity:0;transform:translateY(14px) scale(.985);}}
+.modal-backdrop,.update-backdrop{animation:m-fade .18s ease-out;}
+.modal-box,.update-box{animation:m-rise .26s var(--m-out) backwards!important;}
+
+/* 화면이 바뀔 때 */
+@keyframes m-screen{from{opacity:0;transform:translateY(8px);}}
+section.tab.active,#landing-screen .home-main{animation:m-screen .24s var(--m-out) backwards;}
+
+/* 방금 찍은 입출고 줄: 색이 잠깐 들어왔다 빠지며 자리를 잡는다 */
+@keyframes m-just{0%{background-color:var(--teal-tint);opacity:0;transform:translateY(-6px);}18%{opacity:1;transform:none;}60%{background-color:var(--teal-tint);}100%{background-color:transparent;}}
+.home-scan-recent-row.just,.log-item.just{animation:m-just 1.4s var(--m-out);}
+
+/* 처음 켤 때 한 번: 아래 두 상자가 놓이고, 위 상자가 내려앉는다 */
+@keyframes m-box-in{from{opacity:0;transform:translateY(10px) scale(.7);}}
+@keyframes m-box-drop{0%{opacity:0;transform:translateY(-46px) rotate(0deg);}55%{opacity:1;transform:translateY(0) rotate(-14deg);}78%{transform:translateY(-3px) rotate(-8deg);}100%{transform:translateY(0) rotate(-10deg);}}
+html.intro .home-title h1 .wm-mark rect{transform-box:fill-box;transform-origin:50% 100%;}
+html.intro .home-title h1 .wm-mark .b1{animation:m-box-in .4s var(--m-spring) .1s backwards;}
+html.intro .home-title h1 .wm-mark .b2{animation:m-box-in .4s var(--m-spring) .2s backwards;}
+html.intro .home-title h1 .wm-mark .b3{transform-origin:50% 50%;animation:m-box-drop .6s var(--m-out) .42s both;}
+
+/* 알림 띠 */
+#toast{transition:opacity .22s ease,transform .28s var(--m-out)!important;}
+
+/* 업데이트 진행 막대 */
+.update-bar i{transition:width .25s var(--m-out);}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;}
+  button:active:not(:disabled){transform:none!important;}
+  .home-module:hover .home-module-photo img,.home-module:hover .home-go{transform:none;}
+}
 
 /* ---- 스크롤바 ---- */
 *::-webkit-scrollbar{width:10px;height:10px;} *::-webkit-scrollbar-track{background:transparent;}
