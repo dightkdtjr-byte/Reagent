@@ -68,6 +68,9 @@ contextBridge.exposeInMainWorld('appUpdate', {
   apply: () => ipcRenderer.invoke('app-update:apply'),
   restart: () => ipcRenderer.invoke('app-update:restart'),
   openReleases: () => ipcRenderer.invoke('app-update:open-releases'),
+  keyStatus: () => ipcRenderer.invoke('app-update:key-status'),
+  setKey: (key) => ipcRenderer.invoke('app-update:set-key', String(key || '')),
+  clearKey: () => ipcRenderer.invoke('app-update:clear-key'),
   onProgress: (fn) => { ipcRenderer.removeAllListeners('app-update:progress'); ipcRenderer.on('app-update:progress', (_e, p) => { try { fn(p); } catch {} }); }
 });
 

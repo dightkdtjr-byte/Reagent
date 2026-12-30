@@ -3,7 +3,9 @@
 // 켤 때 GitHub 저장소(main)의 package.json에서 버전을 읽어, 새 버전이 있으면 화면에 알린다.
 // 사용자가 [지금 업데이트]를 누르면 저장소 zip을 받아 앱 폴더(resources/app)의 바뀐 파일만 덮어쓰고 다시 시작한다.
 // 재고 자료(사용자 데이터 폴더)는 건드리지 않는다.
-// 주소는 아래 두 곳으로 고정이고, 화면(renderer)에서 주소를 넘겨받지 않는다. TLS 검증은 끄지 않는다.
+// 주소는 아래 GitHub 주소들로 고정이고, 화면(renderer)에서 주소를 넘겨받지 않는다. TLS 검증은 끄지 않는다.
+// 저장소가 비공개일 때는 이 PC에 저장한 '업데이트 키'(읽기 전용 GitHub 토큰)로 GitHub API를 거쳐 받는다.
+// 키는 api.github.com 으로만 보내고, 다른 주소로 옮겨 갈 때는 붙이지 않는다.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -14,7 +16,13 @@ const OWNER = 'dightkdtjr-byte', REPO = 'Reagent', BRANCH = 'main';
 const PKG_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/package.json`;
 const ZIP_URL = `https://codeload.github.com/${OWNER}/${REPO}/zip/refs/heads/${BRANCH}`;
 const RELEASES_URL = `https://github.com/${OWNER}/${REPO}/releases`;
-const HOSTS = new Set(['raw.githubusercontent.com', 'codeload.github.com']);
+const API_HOST = 'api.github.com';
+const API_PKG_URL = `https://${API_HOST}/repos/${OWNER}/${REPO}/contents/package.json?ref=${BRANCH}`;
+const API_ZIP_URL = `https://${API_HOST}/repos/${OWNER}/${REPO}/zipball/${BRANCH}`;
+const HOSTS = new Set(['raw.githubusercontent.com', 'codeload.github.com', API_HOST]);
+// GitHub 토큰 모양만 받는다 (fine-grained: github_pat_..., classic: ghp_... 등).
+const KEY_PATTERN = /^(github_pat_[A-Za-z0-9_]{20,240}|gh[a-z]_[A-Za-z0-9]{20,240})$/;
+const validKey = k => typeof k === 'string' && KEY_PATTERN.test(k);
 // 앱 폴더에 넣지 않는 것 (빌드·시험용 파일). 설치본에도 들어 있지 않다.
 const SKIP = [/^\.github\//, /^scripts\//, /^build\//, /^dist\//, /^node_modules\//, /^\.gitignore$/, /^electron-builder\.yml$/, /^package-lock\.json$/];
 const REQUIRED = ['package.json', 'main.js', 'preload.js', 'reagent-inventory.html'];
@@ -69,13 +77,21 @@ function networkMessage(e) {
   return text + (code ? ` (${code})` : raw ? ` (${raw.slice(0, 80)})` : '') + '.';
 }
 
-function createUpdater({net, appDir, backupDir, env = process.env}) {
+function createUpdater({net, appDir, backupDir, env = process.env, getKey = () => ''}) {
   let busy = false, applied = false;
+  const currentKey = () => { try { const k = getKey(); return validKey(k) ? k : ''; } catch { return ''; } };
+  // 서버가 거절했을 때의 안내. 키가 있는지에 따라 뜻이 달라진다.
+  function statusMessage(code, auth) {
+    if (code === 401) return '업데이트 키가 맞지 않거나 기한이 지났습니다. 설정에서 키를 다시 넣어 주세요.';
+    if (code === 403) return auth ? '업데이트 키에 이 저장소를 읽을 권한이 없거나, 잠시 요청이 너무 많았습니다.' : 'GitHub가 요청을 거절했습니다 (잠시 뒤 다시 시도해 주세요).';
+    if (code === 404) return auth ? '업데이트 키로 저장소를 볼 수 없습니다. 키를 만들 때 이 저장소와 Contents 읽기 권한을 골랐는지 확인해 주세요.' : '저장소가 비공개입니다. 설정에서 업데이트 키를 넣어 주세요.';
+    return '서버 응답 ' + code;
+  }
   const localPkg = () => JSON.parse(fs.readFileSync(path.join(appDir, 'package.json'), 'utf8'));
 
-  function fetchBytes(url, {maxBytes, timeout, onProgress} = {}) {
+  function fetchBytes(url, {maxBytes, timeout, onProgress, auth = '', accept = '', depth = 0} = {}) {
     return new Promise((resolve, reject) => {
-      let req, timer, done = false, redirects = 0;
+      let req, timer, done = false;
       const finish = (err, val) => { if (done) return; done = true; clearTimeout(timer); if (err) { try { req?.abort(); } catch {} reject(err); } else resolve(val); };
       const allowed = raw => { const u = new URL(raw); if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443') || !HOSTS.has(u.hostname)) throw new Error('허용되지 않은 주소입니다.'); return u; };
       try {
@@ -83,14 +99,25 @@ function createUpdater({net, appDir, backupDir, env = process.env}) {
         req = n.request({method: 'GET', url: allowed(url).href, redirect: 'manual', credentials: 'omit', useSessionCookies: false, cache: 'no-store'});
         req.setHeader('User-Agent', 'ReagentInventory-Updater');
         req.setHeader('Cache-Control', 'no-cache');
+        if (accept) req.setHeader('Accept', accept);
+        // 키는 GitHub API 주소로만 보낸다.
+        const sendAuth = !!auth && new URL(url).hostname === API_HOST;
+        if (sendAuth) { req.setHeader('Authorization', 'Bearer ' + auth); req.setHeader('X-GitHub-Api-Version', '2022-11-28'); }
         timer = setTimeout(() => finish(new Error('서버 응답이 없습니다 (시간 초과).')), timeout);
         req.on('error', e => finish(new Error(networkMessage(e))));
         req.on('login', (info, cb) => { finish(new Error('인증이 필요한 네트워크입니다.')); try { cb(); } catch {} });
+        // 주소가 옮겨 가면 그대로 따라가지 않고, 옮겨 간 주소로 새로 요청한다 (키를 다른 주소로 넘기지 않기 위함).
         req.on('redirect', (status, method, target) => {
-          try { if (++redirects > 3) throw new Error('주소 이동이 너무 많습니다.'); allowed(new URL(target, url).href); req.followRedirect(); } catch (e) { finish(e); }
+          if (done) return;
+          try {
+            if (depth >= 3) throw new Error('주소 이동이 너무 많습니다.');
+            const next = allowed(new URL(target, url).href);
+            done = true; clearTimeout(timer); try { req.abort(); } catch {}
+            fetchBytes(next.href, {maxBytes, timeout, onProgress, auth, accept: next.hostname === API_HOST ? accept : '', depth: depth + 1}).then(resolve, reject);
+          } catch (e) { finish(e); }
         });
         req.on('response', res => {
-          if (Number(res.statusCode) !== 200) return finish(new Error('서버 응답 ' + res.statusCode));
+          if (Number(res.statusCode) !== 200) return finish(new Error(statusMessage(Number(res.statusCode), sendAuth)));
           // 압축해서 보내는 응답은 content-length가 압축된 크기라서, 받은 크기와 견줄 수 없다 (그때는 total을 0으로 둔다).
           // 내용이 온전한지는 받은 뒤에 따로 본다: 버전 정보는 JSON 읽기, zip은 항목마다 CRC 검사.
           const head = k => { const v = res.headers?.[k]; return String((Array.isArray(v) ? v[0] : v) || ''); };
@@ -122,7 +149,10 @@ function createUpdater({net, appDir, backupDir, env = process.env}) {
 
   async function check() {
     const local = localPkg();
-    const remote = JSON.parse((await fetchBytes(PKG_URL, {maxBytes: 256 * 1024, timeout: 10000})).toString('utf8'));
+    const key = currentKey();
+    const raw = key ? await fetchBytes(API_PKG_URL, {maxBytes: 256 * 1024, timeout: 10000, auth: key, accept: 'application/vnd.github.raw+json'})
+                    : await fetchBytes(PKG_URL, {maxBytes: 256 * 1024, timeout: 10000});
+    const remote = JSON.parse(raw.toString('utf8'));
     if (!parseVersion(remote.version)) throw new Error('서버의 버전 정보를 읽을 수 없습니다.');
     const available = compareVersions(remote.version, local.version) > 0;
     const reason = available ? blockReason(local, remote) : '';
@@ -145,7 +175,9 @@ function createUpdater({net, appDir, backupDir, env = process.env}) {
     let tmpZip = '';
     try {
       const local = localPkg();
-      const zip = await fetchBytes(ZIP_URL, {maxBytes: MAX_ZIP, timeout: 180000, onProgress});
+      const key = currentKey();
+      const zip = key ? await fetchBytes(API_ZIP_URL, {maxBytes: MAX_ZIP, timeout: 180000, onProgress, auth: key, accept: 'application/vnd.github+json'})
+                      : await fetchBytes(ZIP_URL, {maxBytes: MAX_ZIP, timeout: 180000, onProgress});
       tmpZip = path.join(os.tmpdir(), `reagent-update-${process.pid}-${Date.now()}.zip`);
       fs.writeFileSync(tmpZip, zip);
       const files = planFromEntries(readZip(tmpZip));
@@ -196,8 +228,34 @@ function createUpdater({net, appDir, backupDir, env = process.env}) {
   return {check, apply, isApplied: () => applied};
 }
 
-function registerUpdateHandlers({ipcMain, app, shell, net, appDir, backupDir}) {
-  const updater = createUpdater({net, appDir, backupDir});
+// 업데이트 키 보관: 사용자 데이터 폴더의 파일 하나. Windows에서는 운영체제 암호화(DPAPI)로 잠가 이 계정에서만 풀 수 있다.
+// 암호화를 쓸 수 없는 환경에서는 그대로 저장한다 (저장소 읽기만 되는 키이다).
+function createKeyStore({file, safeStorage}) {
+  const canEncrypt = () => { try { return !!safeStorage?.isEncryptionAvailable?.(); } catch { return false; } };
+  let cache = null;
+  function read() {
+    if (cache !== null) return cache;
+    try {
+      const buf = fs.readFileSync(file);
+      const text = buf.subarray(0, 4).toString('latin1') === 'ENC:' ? safeStorage.decryptString(buf.subarray(4)) : buf.toString('utf8').replace(/^RAW:/, '');
+      cache = validKey(text.trim()) ? text.trim() : '';
+    } catch { cache = ''; }
+    return cache;
+  }
+  function write(key) {
+    if (!validKey(key)) throw new Error('키 모양이 올바르지 않습니다. GitHub에서 만든 키(github_pat_ 로 시작)를 그대로 붙여 넣어 주세요.');
+    const body = canEncrypt() ? Buffer.concat([Buffer.from('ENC:', 'latin1'), safeStorage.encryptString(key)]) : Buffer.from('RAW:' + key, 'utf8');
+    fs.mkdirSync(path.dirname(file), {recursive: true});
+    fs.writeFileSync(file, body, {mode: 0o600});
+    cache = key;
+  }
+  function clear() { try { fs.unlinkSync(file); } catch {} cache = ''; }
+  return {read, write, clear};
+}
+
+function registerUpdateHandlers({ipcMain, app, shell, net, appDir, backupDir, keyFile, safeStorage}) {
+  const keys = createKeyStore({file: keyFile, safeStorage});
+  const updater = createUpdater({net, appDir, backupDir, getKey: keys.read});
   const message = e => String(e?.message || e || '알 수 없는 오류');
   // 켤 때 하는 자동 확인은 REAGENT_NO_UPDATE_CHECK=1 이면 건너뛴다 (자동 시험, 인터넷을 막아 둔 곳). [지금 확인]은 그대로 동작한다.
   ipcMain.handle('app-update:check', async (_event, auto) => {
@@ -214,8 +272,12 @@ function registerUpdateHandlers({ipcMain, app, shell, net, appDir, backupDir}) {
     } catch (e) { return {ok: false, error: message(e)}; }
   });
   ipcMain.handle('app-update:restart', () => { if (!updater.isApplied()) return {ok: false}; app.relaunch(); app.exit(0); return {ok: true}; });
+  // 키 자체는 화면으로 돌려주지 않는다. 저장됐는지만 알려 준다.
+  ipcMain.handle('app-update:key-status', () => ({ok: true, saved: !!keys.read()}));
+  ipcMain.handle('app-update:set-key', (_event, key) => { try { keys.write(String(key || '').trim()); return {ok: true, saved: true}; } catch (e) { return {ok: false, error: message(e)}; } });
+  ipcMain.handle('app-update:clear-key', () => { keys.clear(); return {ok: true, saved: false}; });
   ipcMain.handle('app-update:open-releases', async () => { await shell.openExternal(RELEASES_URL); return {ok: true}; });
   return updater;
 }
 
-module.exports = {registerUpdateHandlers, createUpdater, compareVersions, parseVersion, planFromEntries, validatePlan};
+module.exports = {registerUpdateHandlers, createUpdater, createKeyStore, compareVersions, parseVersion, planFromEntries, validatePlan, validKey};

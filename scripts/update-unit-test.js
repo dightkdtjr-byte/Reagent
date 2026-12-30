@@ -2,15 +2,18 @@
 // 업데이트 모듈 단위 시험: 가짜 서버로 정상 적용, 깨진 파일 거부, 옛 버전 거부, 교체 실패 시 되돌리기를 본다.
 // 사용: node scripts/update-unit-test.js
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert'), {EventEmitter} = require('events');
-const {createUpdater, compareVersions} = require('../app-update');
+const {createUpdater, createKeyStore, compareVersions, validKey} = require('../app-update');
 const {writeZip} = require('../zip-bundle');
 
-function fakeNet(routes) {
+function fakeNet(routes, seen) {
   return {request({url}) {
-    const req = new EventEmitter(); req.setHeader = () => {}; req.abort = () => {}; req.followRedirect = () => {};
+    const req = new EventEmitter(); const headers = {}; req.setHeader = (k, v) => { headers[k.toLowerCase()] = v; }; req.abort = () => {}; req.followRedirect = () => { throw new Error('따라가면 안 됨'); };
     req.end = () => setImmediate(() => {
-      const hit = routes[new URL(url).hostname];
+      if (seen) seen.push({url, headers});
+      let hit = routes[new URL(url).hostname];
+      if (typeof hit === 'function') hit = hit(url, headers);
       if (!hit) return req.emit('error', new Error('net::ERR_INTERNET_DISCONNECTED'));
+      if (hit.redirect) return req.emit('redirect', 302, 'GET', hit.redirect);
       const res = new EventEmitter(); res.statusCode = hit.status || 200; res.headers = hit.headers || {};
       req.emit('response', res); if (res.statusCode !== 200) return;
       const body = hit.body(); for (let i = 0; i < body.length; i += 4096) res.emit('data', body.subarray(i, i + 4096)); res.emit('end');
@@ -69,5 +72,36 @@ const rejects = async (p, re) => { try { await p; } catch (e) { assert.match(Str
   t = setup(remote('4.2.7')); const portable = createUpdater({net: fakeNet({'raw.githubusercontent.com': {body: () => Buffer.from(pkg('4.2.7'))}}), appDir: t.appDir, backupDir: t.backupDir, env: {PORTABLE_EXECUTABLE_DIR: 'C:\\x'}});
   c = await portable.check(); assert.deepStrictEqual([c.available, c.mode], [true, 'installer']); assert.match(c.reason, /포터블/);
   console.log('ok   인터넷 없음·포터블 실행 처리');
+  // 비공개 저장소: 업데이트 키로 GitHub API를 거쳐 받는다. 키는 api.github.com 에만 붙고, 옮겨 간 주소(codeload)에는 붙지 않아야 한다.
+  const KEY = 'github_pat_' + 'A1b2C3d4E5'.repeat(4);
+  assert.ok(validKey(KEY)); assert.ok(!validKey('hello')); assert.ok(!validKey(KEY + ' x')); assert.ok(!validKey(''));
+  t = setup(remote('4.2.7')); const zipFile = path.join(t.root, 'remote.zip'); const seen = [];
+  const privateNet = key => fakeNet({
+    'raw.githubusercontent.com': {status: 404}, // 비공개 저장소는 공개 주소에서 404
+    'api.github.com': (url, h) => h.authorization !== 'Bearer ' + key ? {status: h.authorization ? 401 : 404}
+      : /\/contents\/package\.json\?ref=main$/.test(url) ? {body: () => Buffer.from(pkg('4.2.7'))}
+      : /\/zipball\/main$/.test(url) ? {redirect: 'https://codeload.github.com/x/y/legacy.zip/refs/heads/main?token=TEMP'} : {status: 404},
+    'codeload.github.com': {body: () => fs.readFileSync(zipFile)},
+  }, seen);
+  const noKey = createUpdater({net: privateNet(KEY), appDir: t.appDir, backupDir: t.backupDir, env: {}});
+  await rejects(noKey.check(), /저장소가 비공개입니다/);
+  const badKey = createUpdater({net: privateNet(KEY), appDir: t.appDir, backupDir: t.backupDir, env: {}, getKey: () => 'github_pat_' + 'Z'.repeat(40)});
+  await rejects(badKey.check(), /업데이트 키가 맞지 않거나/); unchanged(t);
+  seen.length = 0;
+  const withKey = createUpdater({net: privateNet(KEY), appDir: t.appDir, backupDir: t.backupDir, env: {}, getKey: () => KEY});
+  c = await withKey.check(); assert.deepStrictEqual([c.available, c.latest], [true, '4.2.7']);
+  r = await withKey.apply(); assert.deepStrictEqual([r.ok, r.version], [true, '4.2.7']); assert.strictEqual(t.read('main.js'), '// new main');
+  assert.ok(seen.length >= 3); for (const q of seen) { const host = new URL(q.url).hostname; assert.strictEqual(!!q.headers.authorization, host === 'api.github.com', host + ' 에 키가 잘못 붙거나 빠짐'); }
+  assert.ok(seen.some(q => new URL(q.url).hostname === 'codeload.github.com'));
+  console.log('ok   비공개 저장소: 키로 받기, 키 없음·틀린 키 안내, 키는 API 주소에만 전송');
+
+  // 키 보관: 암호화가 되면 파일에 키가 그대로 남지 않는다. 화면에서 온 이상한 값은 저장하지 않는다.
+  const fakeSafe = {isEncryptionAvailable: () => true, encryptString: v => Buffer.from(v.split('').reverse().join(''), 'utf8'), decryptString: b => b.toString('utf8').split('').reverse().join('')};
+  const kf = path.join(t.root, 'k', 'update-key.bin'); let ks = createKeyStore({file: kf, safeStorage: fakeSafe});
+  assert.strictEqual(ks.read(), ''); ks.write(KEY); assert.ok(!fs.readFileSync(kf).toString('latin1').includes(KEY), '키가 파일에 그대로 남음');
+  ks = createKeyStore({file: kf, safeStorage: fakeSafe}); assert.strictEqual(ks.read(), KEY);
+  assert.throws(() => ks.write('not a key')); assert.strictEqual(ks.read(), KEY); ks.clear(); assert.strictEqual(ks.read(), ''); assert.ok(!fs.existsSync(kf));
+  ks = createKeyStore({file: kf, safeStorage: {isEncryptionAvailable: () => false}}); ks.write(KEY); assert.strictEqual(createKeyStore({file: kf, safeStorage: null}).read(), KEY);
+  console.log('ok   키 보관 (암호화, 다시 읽기, 지우기)');
   console.log('update unit: all ok');
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, dialog, net, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, net, clipboard, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -17,7 +17,7 @@ const kosha = require('./kosha-msds').createKoshaClient({net:()=>net, BrowserWin
 require('./safety-ipc').registerSafetyHandlers({ipcMain,shell,clipboard,store:safetyStore,documentPath:path.join(__dirname,'reagent-inventory.html'),kosha});
 const backups = createBackupStore(dataDir, {msdsStore: msds});
 // 프로그램 업데이트: 켤 때 새 버전을 확인하고, 사용자가 누르면 앱 폴더의 바뀐 파일만 갈아 끼운다. 이전 파일은 사용자 데이터 폴더의 update-backup에 남는다.
-require('./app-update').registerUpdateHandlers({ipcMain, app, shell, net: () => net, appDir: __dirname, backupDir: path.join(app.getPath('userData'), 'update-backup')});
+require('./app-update').registerUpdateHandlers({ipcMain, app, shell, net: () => net, appDir: __dirname, backupDir: path.join(app.getPath('userData'), 'update-backup'), keyFile: path.join(app.getPath('userData'), 'update-key.bin'), safeStorage});
 const backupSourceTokens = new Map();
 const {writeZip, readZip} = require('./zip-bundle');
 // zip 묶음에서 꺼낸 임시 폴더는 복원이 끝나면 지운다.
